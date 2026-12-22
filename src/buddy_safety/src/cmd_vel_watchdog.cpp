@@ -28,15 +28,27 @@ private:
   void on_cmd(const geometry_msgs::msg::Twist & msg)
   {
     // TODO 1: remember when this command arrived, then pass it through.
-    
+    last_cmd_time_ = now();
+    pub_->publish(msg);
   }
-ros2 pkg create buddy_safety --build-type ament_cmake \
-  --dependencies rclcpp geometry_msgs --node-name cmd_vel_watchdog
+
   void on_timer()
   {
     // TODO 2: if no command for longer than timeout_, publish a zero Twist.
-    // TODO 3: log ONCE when commands go stale and once when they resume,
-    //         not every 50 ms. (Hint: the stale_ flag; RCLCPP_WARN / RCLCPP_INFO.)
+    auto elapsed = now() - last_cmd_time_;
+    if(elapsed > timeout_){
+      geometry_msgs::msg::Twist stop{};
+      pub_->publish(stop);
+      if(!stale_){
+        RCLCPP_WARN(get_logger(), "No cmd_vel for %.2f s, stopping", timeout_.seconds());
+        stale_ = true;
+      } 
+    }
+
+    else if(stale_){
+        RCLCPP_INFO(get_logger(), "Commands resumed");
+        stale_ = false;
+    }
   }
 
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr pub_;
@@ -44,7 +56,7 @@ ros2 pkg create buddy_safety --build-type ament_cmake \
   rclcpp::TimerBase::SharedPtr timer_;
   rclcpp::Time last_cmd_time_;
   rclcpp::Duration timeout_{0, 0};
-  bool stale_{true};
+  bool stale_{true}; // robot boots up stopped
 };
 
 int main(int argc, char ** argv)
