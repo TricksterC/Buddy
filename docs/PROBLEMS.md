@@ -40,11 +40,22 @@ Build order: 0 and 6a, then 1 and 2, then 3 and 4, then 5 and 6b. Row 7 sits und
 - Compare the target speed with the speed the encoders measure, adjust the motor power (PWM) with a PID, and repeat many times a second.
 - If power is maxed and the wheel is still too slow for long enough, raise a fault (stuck wheel) and ask for help (row 8).
 - Open question: how to detect a slipping wheel, when the encoders look fine but the robot isn't moving.
+- Stuck vs slipping: stuck = encoders slow at full power (detectable from the encoders alone). Slipping = encoders look fine but the robot isn't moving; needs a second sensor (IMU or lidar) to notice.
 
 **6b. Path following.** Closed loop: keep comparing the position with the path and re-command several times a second.
 
 **7. Communication.** Many small programs, not one big one.
-- Advantage: one crashing doesn't kill everything.
-- Risk: integration gets messy without clear interfaces.
+- Advantages: one crashing doesn't kill everything; pieces can run on different computers (ESP32, Pi, laptop) and at different rates; a piece can be swapped (simulated wheels for real ones) without touching the rest.
+- Risks: integration gets messy without clear interfaces; data arrives late, or out of order.
+- For two nodes to talk, they must agree on:
+  1. Topic name.
+  2. Message type: a shared `.msg` definition is the contract.
+  3. Time and place: `header.stamp` (when) and `header.frame_id` (measured from where).
+  4. Units and axes: REP-103 (metres, radians; x forward, y left, z up).
+  5. QoS: reliable for commands, best effort for sensor streams. Mismatched QoS means silently receiving nothing.
+  6. Rate: a command stream doubles as a heartbeat, so the sender must publish faster than the receiver's timeout, even when the command hasn't changed.
 
-**8. State and monitoring.** The robot always knows its state (idle, navigating, waiting, stuck, fault) and gets health checks from every row. A dashboard shows this to the user.
+**8. State and monitoring.**
+- The robot always knows its state: idle, navigating, waiting, stuck, fault.
+- Every row reports health: sensors still sending (0), localization confidence (1), wheels tracking their commands (6a), battery.
+- A dashboard displays it; it is not the source of truth.
