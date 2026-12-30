@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- What the drive may do. Units: m/s, m/s^2, Nm. v1 is for flat floors only. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="max_speed" value="0.5"/>
+  <xacro:property name="wheel_max_torque" value="0.5"/>  <!-- each wheel -->
+  <!-- URDF has no acceleration limit. The drive controller will use this one. -->
+  <xacro:property name="max_acceleration" value="0.5"/>
+
+</robot>

@@ -9,6 +9,7 @@
   <xacro:include filename="dimensions.xacro"/>
   <xacro:include filename="masses.xacro"/>
   <xacro:include filename="inertia.xacro"/>
+  <xacro:include filename="limits.xacro"/>
 
   <!-- Placeholder colours until phase C. The body is see-through because it
        has no wheel wells yet and would hide the wheels. -->
@@ -162,6 +163,7 @@
       <child link="${name}_wheel_link"/>
       <origin xyz="0 ${side * wheel_separation / 2} ${wheel_diameter / 2 - ground_clearance}"/>
       <axis xyz="0 1 0"/>
+      <limit effort="${wheel_max_torque}" velocity="${max_speed / (wheel_diameter / 2)}"/>
     </joint>
 
     <!-- Origin: centre of the motor. It reaches inwards from the wheel. -->

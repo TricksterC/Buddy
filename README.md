@@ -17,6 +17,7 @@ Colours and see-through walls are placeholders until the appearance phase.
 | Body | Round, 360 mm across, 100 mm tall, 20 mm off the floor |
 | Weight | About 4.0 kg empty (estimate), 6.0 kg fully loaded |
 | Drive | Two 80 × 30 mm wheels, 290 mm apart, on a centred axle |
+| Limits | 0.5 m/s, 0.5 m/s², 0.5 Nm per wheel; flat floors only in v1 |
 | Casters | Three 25 mm balls: two in front, one at the rear |
 | Deck | 360 mm across, 173 mm above the floor, on four posts |
 | Lidar | RPLIDAR A1, centred under the deck, scanning at 141 mm |
