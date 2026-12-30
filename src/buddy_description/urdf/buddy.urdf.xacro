@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot name="buddy" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="dimensions.xacro"/>
+
+  <!-- Placeholder colour until phase C -->
+  <material name="body_white">
+    <color rgba="0.92 0.92 0.90 1.0"/>
+  </material>
+
+  <!-- On the floor, directly below the robot's centre -->
+  <link name="base_footprint"/>
+
+  <!-- Origin: centre of the body's underside. x forward, y left, z up. -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${body_height / 2}"/>
+      <geometry>
+        <cylinder radius="${body_diameter / 2}" length="${body_height}"/>
+      </geometry>
+      <material name="body_white"/>
+    </visual>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${ground_clearance}"/>
+  </joint>
+
+</robot>

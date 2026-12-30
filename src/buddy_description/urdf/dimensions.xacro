@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- Every design dimension lives here. Units: metres, radians (REP-103). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- A1: body -->
+  <xacro:property name="body_diameter" value="0.360"/>
+  <xacro:property name="ground_clearance" value="0.020"/>
+  <xacro:property name="body_height" value="0.070"/>  <!-- provisional -->
+
+</robot>
