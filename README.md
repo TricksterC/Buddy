@@ -4,6 +4,12 @@ An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck t
 
 **Status:** v1, building the URDF model step by step. The skeleton is nearly done; physics and appearance come next, then Gazebo simulation.
 
+| Closed | Opened for service |
+|---|---|
+| ![Buddy in RViz, closed](docs/images/buddy.png) | ![Buddy in RViz with the roof lifted, rear door open and battery sliding out](docs/images/buddy_open.png) |
+
+Colours and see-through walls are placeholders until the appearance phase.
+
 ## Design so far
 
 | Part | Value |
@@ -13,7 +19,8 @@ An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck t
 | Casters | Three 25 mm balls: two in front, one at the rear |
 | Deck | 360 mm across, 173 mm above the floor, on four posts |
 | Lidar | RPLIDAR A1, centred under the deck, scanning at 141 mm |
-| Inside | Central bay for the battery and electronics |
+| Inside | Central bay: battery below, circuit boards above |
+| Access | Rear door for the battery; the roof lifts off with the lidar and deck |
 
 All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions.xacro).
 
@@ -30,6 +37,8 @@ colcon build
 source install/setup.bash
 ros2 launch buddy_description view.launch.py
 ```
+
+Add `service_view:=true` to the last command for sliders that open the door, lift the roof and slide out the battery.
 
 ## More
 
