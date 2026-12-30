@@ -5,7 +5,7 @@
   <!-- A1: body -->
   <xacro:property name="body_diameter" value="0.360"/>
   <xacro:property name="ground_clearance" value="0.020"/>
-  <xacro:property name="body_height" value="0.070"/>  <!-- provisional -->
+  <xacro:property name="body_height" value="0.100"/>
 
   <!-- A2: drive wheels, axle centred under the body -->
   <xacro:property name="wheel_diameter" value="0.080"/>
@@ -20,5 +20,12 @@
   <xacro:property name="caster_housing_diameter" value="0.035"/>
   <xacro:property name="caster_housing_height" value="0.020"/>
   <xacro:property name="caster_housing_drop" value="0.008"/>  <!-- how far it hangs below the body -->
+
+  <!-- A4: cargo deck on posts, with the lidar in the gap below it -->
+  <xacro:property name="deck_diameter" value="0.360"/>
+  <xacro:property name="deck_thickness" value="0.008"/>
+  <xacro:property name="deck_gap" value="0.065"/>  <!-- body top to deck underside, fits an RPLIDAR A1 -->
+  <xacro:property name="post_diameter" value="0.010"/>
+  <xacro:property name="post_radius" value="0.160"/>  <!-- distance from robot centre -->
 
 </robot>

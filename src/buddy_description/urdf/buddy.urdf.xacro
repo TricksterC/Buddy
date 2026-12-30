@@ -11,6 +11,9 @@
   <material name="wheel_dark">
     <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
+  <material name="deck_grey">
+    <color rgba="0.25 0.26 0.28 1.0"/>
+  </material>
   <material name="caster_housing_grey">
     <color rgba="0.35 0.35 0.38 1.0"/>
   </material>
@@ -94,5 +97,36 @@
   <xacro:ball_caster name="front_left" angle="${caster_front_angle}"/>
   <xacro:ball_caster name="front_right" angle="${-caster_front_angle}"/>
   <xacro:ball_caster name="rear" angle="${pi}"/>
+
+  <xacro:macro name="deck_post" params="angle">
+    <visual>
+      <origin xyz="${post_radius * cos(angle)} ${post_radius * sin(angle)} ${-deck_thickness - deck_gap / 2}"/>
+      <geometry>
+        <cylinder radius="${post_diameter / 2}" length="${deck_gap}"/>
+      </geometry>
+      <material name="deck_grey"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- Origin: centre of the deck's top surface, where cargo sits. -->
+  <link name="deck_link">
+    <visual>
+      <origin xyz="0 0 ${-deck_thickness / 2}"/>
+      <geometry>
+        <cylinder radius="${deck_diameter / 2}" length="${deck_thickness}"/>
+      </geometry>
+      <material name="deck_grey"/>
+    </visual>
+    <xacro:deck_post angle="${radians(45)}"/>
+    <xacro:deck_post angle="${radians(135)}"/>
+    <xacro:deck_post angle="${radians(-135)}"/>
+    <xacro:deck_post angle="${radians(-45)}"/>
+  </link>
+
+  <joint name="deck_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="deck_link"/>
+    <origin xyz="0 0 ${body_height + deck_gap + deck_thickness}"/>
+  </joint>
 
 </robot>
