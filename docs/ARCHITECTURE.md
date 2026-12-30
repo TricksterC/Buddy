@@ -1,5 +1,28 @@
 # Architecture
 
+This describes **v1**, the URDF model. The reasons behind it are in [DECISIONS.md](DECISIONS.md).
+
+## Layout
+
+From top to bottom:
+
+| Level | Contains |
+|---|---|
+| Deck | Cargo, up to 2 kg |
+| Gap under the deck | Lidar, fan grille and filter |
+| Roof | Lifts off with the deck, lidar and fan |
+| Bay, upper level | Raspberry Pi, ESP32, IMU, motor driver, power converter |
+| Bay, lower level | Battery, between the two drive motors |
+| Under the body | Wheels and casters |
+
+## Cooling
+
+```
+roof filter → fan → Raspberry Pi → motor driver → bay slots → duct → front of the shell
+```
+
+The fan blows in, so air pushes out through any other gaps and keeps dust from being drawn in.
+
 ## Frames
 
 Axes follow REP-103: x forward, y left, z up. Every frame points the same way as `base_link` when the wheels are at zero.
@@ -14,7 +37,12 @@ base_footprint
     ├── front_left_caster_link
     ├── front_right_caster_link
     ├── rear_caster_link
+    ├── bumper_link              looks only
+    ├── lights_link              looks only
+    ├── shell_trim_link          looks only
+    ├── shell_screws_link        looks only
     ├── electronics_bay_link
+    ├── duct_link
     ├── battery_link             slides out in the service view
     ├── rear_door_link           opens in the service view
     ├── board_tray_link
@@ -25,6 +53,10 @@ base_footprint
     │   └── converter_link
     └── roof_link                lifts off in the service view
         ├── deck_link
+        │   └── deck_screws_link looks only
+        ├── fan_link
+        ├── filter_link
+        ├── grille_link
         └── lidar_link
 ```
 
@@ -38,7 +70,8 @@ Positions in millimetres from `base_footprint`:
 | `left_motor_link`, `right_motor_link` | 0 | ±95 | 47 | Centre of the motor |
 | `front_left_caster_link`, `front_right_caster_link` | 121 | ±70 | 13.5 | Centre of the ball |
 | `rear_caster_link` | -140 | 0 | 13.5 | Centre of the ball |
-| `electronics_bay_link` | 0 | 0 | 20 | Same as `base_link` |
+| `electronics_bay_link`, `duct_link` | 0 | 0 | 20 | Same as `base_link` |
+| `bumper_link`, `lights_link`, `shell_trim_link`, `shell_screws_link` | 0 | 0 | 20 | Same as `base_link` |
 | `battery_link` | 0 | 0 | 35 | Centre of the battery's underside |
 | `rear_door_link` | -171 | 56 | 20 | On the hinge line |
 | `board_tray_link` | 0 | 0 | 80 | Centre of the tray's top |
@@ -48,7 +81,9 @@ Positions in millimetres from `base_footprint`:
 | `motor_driver_link` | 70 | 10 | 92.5 | Centre of the board |
 | `converter_link` | 67.5 | -32.5 | 87.5 | Centre of the board |
 | `roof_link` | 0 | 0 | 120 | Centre of the roof's top |
-| `deck_link` | 0 | 0 | 173 | Centre of the deck's top, where cargo sits |
+| `deck_link`, `deck_screws_link` | 0 | 0 | 173 | Centre of the deck's top, where cargo sits |
+| `fan_link` | 0 | 62 | 112 | Centre of the fan |
+| `filter_link`, `grille_link` | 0 | 62 | 120 | On the roof, above the fan |
 | `lidar_link` | 0 | 0 | 141 | Where the scan plane meets the spin axis |
 
 The sizes behind these numbers are in [`dimensions.xacro`](../src/buddy_description/urdf/dimensions.xacro), and the weights in [`masses.xacro`](../src/buddy_description/urdf/masses.xacro). Update this table when they change.

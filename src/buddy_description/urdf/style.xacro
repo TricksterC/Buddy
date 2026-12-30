@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<!-- C1: technical style. Looks only: no mass and no collision.
+     Each colour has its own link, because RViz drew mixed-colour links in one colour. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="skin" value="0.0006"/>  <!-- how far trim stands proud of the shell -->
+  <xacro:property name="skin_radius" value="${body_diameter / 2 + skin}"/>
+
+  <xacro:macro name="style_link" params="name parent **shapes">
+    <link name="${name}">
+      <xacro:insert_block name="shapes"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Upright strip on the shell: a panel line. angle in degrees, 0 = front. -->
+  <xacro:macro name="shell_strip" params="angle width bottom top">
+    <visual>
+      <origin xyz="${(skin_radius - 0.001) * cos(radians(angle))} ${(skin_radius - 0.001) * sin(radians(angle))} ${(bottom + top) / 2}" rpy="0 0 ${radians(angle)}"/>
+      <geometry><box size="0.002 ${width} ${top - bottom}"/></geometry>
+      <material name="trim_color"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="shell_screw" params="angle z">
+    <visual>
+      <origin xyz="${body_diameter / 2 * cos(radians(angle))} ${body_diameter / 2 * sin(radians(angle))} ${z}" rpy="0 ${pi / 2} ${radians(angle)}"/>
+      <geometry><cylinder radius="0.003" length="0.003"/></geometry>
+      <material name="screw_steel"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="deck_screw" params="angle">
+    <visual>
+      <origin xyz="${post_radius * cos(radians(angle))} ${post_radius * sin(radians(angle))} -0.0007"/>
+      <geometry><cylinder radius="0.004" length="0.002"/></geometry>
+      <material name="screw_steel"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- Ring around the whole body, and a bar that marks the front -->
+  <xacro:style_link name="lights_link" parent="base_link">
+    <shapes>
+      <xacro:round_wall radius="${skin_radius}" bottom="0.082" top="0.088" first="0" last="${wall_panels}" material="accent_color"/>
+      <xacro:round_wall radius="${skin_radius}" bottom="0.052" top="0.062" first="-3" last="3" material="accent_color"/>
+    </shapes>
+  </xacro:style_link>
+
+  <xacro:style_link name="bumper_link" parent="base_link">
+    <shapes>
+      <xacro:round_wall radius="${skin_radius}" bottom="0.008" top="0.040" first="-9" last="9" material="deck_color"/>
+    </shapes>
+  </xacro:style_link>
+
+  <!-- Panel lines around the wheels -->
+  <xacro:style_link name="shell_trim_link" parent="base_link">
+    <shapes>
+      <xacro:shell_strip angle="66" width="0.0012" bottom="0.003" top="0.082"/>
+      <xacro:shell_strip angle="-66" width="0.0012" bottom="0.003" top="0.082"/>
+      <xacro:shell_strip angle="114" width="0.0012" bottom="0.003" top="0.082"/>
+      <xacro:shell_strip angle="-114" width="0.0012" bottom="0.003" top="0.082"/>
+    </shapes>
+  </xacro:style_link>
+
+  <xacro:macro name="shell_screw_pair" params="angle z">
+    <xacro:shell_screw angle="${angle}" z="${z}"/>
+    <xacro:shell_screw angle="${-angle}" z="${z}"/>
+  </xacro:macro>
+
+  <xacro:style_link name="shell_screws_link" parent="base_link">
+    <shapes>
+      <!-- Wheel panels -->
+      <xacro:shell_screw_pair angle="70" z="0.010"/>
+      <xacro:shell_screw_pair angle="70" z="0.074"/>
+      <xacro:shell_screw_pair angle="110" z="0.010"/>
+      <xacro:shell_screw_pair angle="110" z="0.074"/>
+      <!-- Bumper -->
+      <xacro:shell_screw_pair angle="15" z="0.024"/>
+      <xacro:shell_screw_pair angle="48" z="0.024"/>
+      <!-- Rear shell, either side of the door -->
+      <xacro:shell_screw_pair angle="157" z="0.010"/>
+      <xacro:shell_screw_pair angle="157" z="0.074"/>
+    </shapes>
+  </xacro:style_link>
+
+  <!-- Sunk almost flush, so that cargo sits flat -->
+  <xacro:style_link name="deck_screws_link" parent="deck_link">
+    <shapes>
+      <xacro:deck_screw angle="45"/>
+      <xacro:deck_screw angle="135"/>
+      <xacro:deck_screw angle="-135"/>
+      <xacro:deck_screw angle="-45"/>
+    </shapes>
+  </xacro:style_link>
+
+</robot>

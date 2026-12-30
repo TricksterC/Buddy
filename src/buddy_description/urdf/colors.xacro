@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Outside colours. Pick a scheme with colors:=A, B or C. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="colors" default="B"/>
+
+  <!-- shell: body and roof. deck: deck and bumper. trim: door, panel lines. accent: lights. -->
+  <xacro:property name="schemes" value="${dict(
+    A=dict(shell='0.93 0.93 0.91 1', deck='0.20 0.21 0.23 1', trim='0.12 0.12 0.13 1', accent='0.00 0.80 0.75 1'),
+    B=dict(shell='0.27 0.28 0.30 1', deck='0.07 0.07 0.08 1', trim='0.04 0.04 0.05 1', accent='1.00 0.45 0.05 1'),
+    C=dict(shell='0.70 0.71 0.72 1', deck='0.80 0.62 0.40 1', trim='0.20 0.20 0.21 1', accent='0.25 0.80 0.30 1'))}"/>
+  <xacro:property name="scheme" value="${schemes['$(arg colors)']}"/>
+
+  <material name="shell_color"><color rgba="${scheme['shell']}"/></material>
+  <material name="deck_color"><color rgba="${scheme['deck']}"/></material>
+  <material name="trim_color"><color rgba="${scheme['trim']}"/></material>
+  <material name="accent_color"><color rgba="${scheme['accent']}"/></material>
+  <material name="screw_steel"><color rgba="0.62 0.63 0.66 1"/></material>
+
+</robot>

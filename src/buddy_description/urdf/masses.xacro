@@ -20,6 +20,10 @@
   <xacro:property name="bay_mass" value="${printed_density * body_wall * pi * (bay_diameter - body_wall) * (wall_height - opening_height * bay_opening_panels / wall_panels)}"/>
   <xacro:property name="board_tray_mass" value="${printed_density * pi * (board_tray_diameter / 2)**2 * board_tray_thickness}"/>
   <xacro:property name="battery_tray_mass" value="${printed_density * (battery_length + 0.010) * (battery_width + 0.010) * battery_tray_thickness}"/>
+  <!-- Duct: a floor between the two walls, and two sides up to the roof -->
+  <xacro:property name="duct_length" value="${(body_diameter - bay_diameter) / 2 - body_wall}"/>
+  <xacro:property name="duct_half_angle" value="${shell_vent_last * 2 * pi / wall_panels}"/>
+  <xacro:property name="duct_mass" value="${printed_density * duct_wall * (duct_half_angle * ((body_diameter / 2 - body_wall)**2 - (bay_diameter / 2)**2) + 2 * duct_length * (body_height - body_wall - vent_bottom))}"/>
   <xacro:property name="deck_mass" value="${plywood_density * pi * (deck_diameter / 2)**2 * deck_thickness}"/>
   <xacro:property name="posts_mass" value="${aluminium_density * 4 * pi * (post_diameter / 2)**2 * deck_gap}"/>
 
@@ -34,6 +38,7 @@
   <xacro:property name="pi_mass" value="0.100"/>  <!-- Raspberry Pi with cooler -->
   <xacro:property name="motor_driver_mass" value="0.050"/>
   <xacro:property name="converter_mass" value="0.050"/>
+  <xacro:property name="fan_mass" value="0.020"/>  <!-- with grille and filter -->
   <xacro:property name="wiring_mass" value="0.100"/>  <!-- spread over the board tray -->
 
 </robot>

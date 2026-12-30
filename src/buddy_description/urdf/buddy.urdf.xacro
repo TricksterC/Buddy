@@ -11,18 +11,9 @@
   <xacro:include filename="inertia.xacro"/>
   <xacro:include filename="limits.xacro"/>
   <xacro:include filename="friction.xacro"/>
+  <xacro:include filename="colors.xacro"/>
 
-  <!-- Placeholder colours until phase C. The body is see-through because it
-       has no wheel wells yet and would hide the wheels. -->
-  <material name="body_white">
-    <color rgba="0.92 0.92 0.90 0.5"/>
-  </material>
-  <material name="roof_white">
-    <color rgba="0.92 0.92 0.90 0.8"/>
-  </material>
-  <material name="door_orange">
-    <color rgba="0.95 0.50 0.15 1.0"/>
-  </material>
+  <!-- Colours of the parts inside, and of the running gear -->
   <material name="battery_blue">
     <color rgba="0.15 0.35 0.75 1.0"/>
   </material>
@@ -47,11 +38,8 @@
   <material name="wheel_dark">
     <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
-  <material name="deck_grey">
-    <color rgba="0.25 0.26 0.28 1.0"/>
-  </material>
-  <material name="bay_teal">
-    <color rgba="0.10 0.60 0.60 0.4"/>
+  <material name="bay_grey">
+    <color rgba="0.45 0.46 0.48 1.0"/>
   </material>
   <material name="lidar_black">
     <color rgba="0.08 0.08 0.09 1.0"/>
@@ -84,16 +72,45 @@
     </xacro:if>
   </xacro:macro>
 
-  <!-- A full round wall with an opening at the rear, at door height. -->
-  <xacro:macro name="round_wall_with_opening" params="radius opening_panels material">
-    <xacro:property name="open_first" value="${(wall_panels - opening_panels) // 2}"/>
-    <xacro:property name="open_last" value="${(wall_panels + opening_panels) // 2}"/>
-    <xacro:property name="wall_top" value="${body_height - body_wall}"/>
-    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${wall_top}" first="0" last="${open_first}" material="${material}"/>
-    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${wall_top}" first="${open_last}" last="${wall_panels}" material="${material}"/>
-    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${door_bottom}" first="${open_first}" last="${open_last}" material="${material}"/>
-    <xacro:round_wall radius="${radius}" bottom="${door_top}" top="${wall_top}" first="${open_first}" last="${open_last}" material="${material}"/>
+  <!-- The bars left standing between vent slots. start and pitch in radians. -->
+  <xacro:macro name="vent_bars" params="radius start pitch index last material">
+    <xacro:property name="angle" value="${start + index * pitch}"/>
+    <xacro:property name="mid" value="${radius - body_wall / 2}"/>
+    <visual>
+      <origin xyz="${mid * cos(angle)} ${mid * sin(angle)} ${(vent_bottom + vent_top) / 2}" rpy="0 0 ${angle}"/>
+      <geometry>
+        <box size="${body_wall} ${radius * pitch - vent_slot_width} ${vent_top - vent_bottom}"/>
+      </geometry>
+      <material name="${material}"/>
+    </visual>
+    <xacro:if value="${index &lt; last}">
+      <xacro:vent_bars radius="${radius}" start="${start}" pitch="${pitch}" index="${index + 1}" last="${last}" material="${material}"/>
+    </xacro:if>
   </xacro:macro>
+
+  <!-- Part of a round wall with open slots at vent height. -->
+  <xacro:macro name="vented_wall" params="radius first last slots material">
+    <xacro:property name="start" value="${first * 2 * pi / wall_panels}"/>
+    <xacro:property name="pitch" value="${(last - first) * 2 * pi / wall_panels / slots}"/>
+    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${vent_bottom}" first="${first}" last="${last}" material="${material}"/>
+    <xacro:round_wall radius="${radius}" bottom="${vent_top}" top="${body_height - body_wall}" first="${first}" last="${last}" material="${material}"/>
+    <xacro:vent_bars radius="${radius}" start="${start}" pitch="${pitch}" index="0" last="${slots}" material="${material}"/>
+  </xacro:macro>
+
+  <!-- Part of a round wall with an opening at door height. -->
+  <xacro:macro name="doorway_wall" params="radius first last material">
+    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${door_bottom}" first="${first}" last="${last}" material="${material}"/>
+    <xacro:round_wall radius="${radius}" bottom="${door_top}" top="${body_height - body_wall}" first="${first}" last="${last}" material="${material}"/>
+  </xacro:macro>
+
+  <xacro:macro name="solid_wall" params="radius first last material">
+    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${body_height - body_wall}" first="${first}" last="${last}" material="${material}"/>
+  </xacro:macro>
+
+  <xacro:property name="door_first" value="${(wall_panels - door_panels) // 2}"/>
+  <xacro:property name="door_last" value="${(wall_panels + door_panels) // 2}"/>
+  <xacro:property name="bay_opening_first" value="${(wall_panels - bay_opening_panels) // 2}"/>
+  <xacro:property name="bay_opening_last" value="${(wall_panels + bay_opening_panels) // 2}"/>
 
   <!-- A joint that is fixed, except in the service view. -->
   <xacro:macro name="service_joint" params="name child xyz type axis upper">
@@ -120,9 +137,16 @@
       <geometry>
         <cylinder radius="${body_diameter / 2}" length="${body_wall}"/>
       </geometry>
-      <material name="body_white"/>
+      <material name="shell_color"/>
     </visual>
-    <xacro:round_wall_with_opening radius="${body_diameter / 2}" opening_panels="${door_panels}" material="body_white"/>
+    <xacro:property name="r" value="${body_diameter / 2}"/>
+    <xacro:solid_wall radius="${r}" first="0" last="${shell_vent_first}" material="shell_color"/>
+    <xacro:vented_wall radius="${r}" first="${shell_vent_first}" last="${shell_vent_last}" slots="${shell_vent_slots}" material="shell_color"/>
+    <xacro:solid_wall radius="${r}" first="${shell_vent_last}" last="${door_first}" material="shell_color"/>
+    <xacro:doorway_wall radius="${r}" first="${door_first}" last="${door_last}" material="shell_color"/>
+    <xacro:solid_wall radius="${r}" first="${door_last}" last="${wall_panels - shell_vent_last}" material="shell_color"/>
+    <xacro:vented_wall radius="${r}" first="${wall_panels - shell_vent_last}" last="${wall_panels - shell_vent_first}" slots="${shell_vent_slots}" material="shell_color"/>
+    <xacro:solid_wall radius="${r}" first="${wall_panels - shell_vent_first}" last="${wall_panels}" material="shell_color"/>
     <!-- One solid cylinder, roof included. Everything inside the body has no
          collision shape of its own, because nothing outside can reach it. -->
     <collision>
@@ -240,7 +264,7 @@
       <geometry>
         <cylinder radius="${post_diameter / 2}" length="${deck_gap}"/>
       </geometry>
-      <material name="deck_grey"/>
+      <material name="deck_color"/>
     </visual>
     <collision>
       <origin xyz="${post_radius * cos(angle)} ${post_radius * sin(angle)} ${-deck_thickness - deck_gap / 2}"/>
@@ -262,7 +286,7 @@
       <geometry>
         <cylinder radius="${deck_diameter / 2}" length="${deck_thickness}"/>
       </geometry>
-      <material name="deck_grey"/>
+      <material name="deck_color"/>
     </visual>
     <collision>
       <origin xyz="0 0 ${-deck_thickness / 2}"/>
@@ -282,12 +306,17 @@
     <origin xyz="0 0 ${deck_gap + deck_thickness}"/>
   </joint>
 
-  <!-- Wall of the electronics bay, open at the rear for the battery.
+  <!-- Wall of the electronics bay, open at the rear for the battery, with air slots at the front.
        Origin: same as base_link. -->
   <link name="electronics_bay_link">
     <xacro:cylinder_inertial mass="${bay_mass}" radius="${bay_diameter / 2}" inner="${bay_diameter / 2 - body_wall}"
                              length="${wall_height}" xyz="0 0 ${body_height / 2}"/>
-    <xacro:round_wall_with_opening radius="${bay_diameter / 2}" opening_panels="${bay_opening_panels}" material="bay_teal"/>
+    <xacro:property name="r" value="${bay_diameter / 2}"/>
+    <xacro:vented_wall radius="${r}" first="${-bay_vent_panels}" last="0" slots="${bay_vent_slots}" material="bay_grey"/>
+    <xacro:vented_wall radius="${r}" first="0" last="${bay_vent_panels}" slots="${bay_vent_slots}" material="bay_grey"/>
+    <xacro:solid_wall radius="${r}" first="${bay_vent_panels}" last="${bay_opening_first}" material="bay_grey"/>
+    <xacro:doorway_wall radius="${r}" first="${bay_opening_first}" last="${bay_opening_last}" material="bay_grey"/>
+    <xacro:solid_wall radius="${r}" first="${bay_opening_last}" last="${wall_panels - bay_vent_panels}" material="bay_grey"/>
   </link>
 
   <joint name="electronics_bay_joint" type="fixed">
@@ -295,7 +324,75 @@
     <child link="electronics_bay_link"/>
   </joint>
 
-  <!-- Removable roof. It carries the lidar and the deck, so all three lift off together.
+  <!-- Air duct from the bay's front slots to the shell's. Its lid is the roof.
+       Origin: same as base_link. -->
+  <xacro:macro name="duct_floor" params="index last">
+    <xacro:property name="angle" value="${(index + 0.5) * 2 * pi / wall_panels}"/>
+    <xacro:property name="mid" value="${(bay_diameter + duct_length) / 2}"/>
+    <visual>
+      <origin xyz="${mid * cos(angle)} ${mid * sin(angle)} ${vent_bottom - duct_wall / 2}" rpy="0 0 ${angle}"/>
+      <geometry>
+        <box size="${duct_length} ${(body_diameter - 2 * body_wall) * tan(pi / wall_panels)} ${duct_wall}"/>
+      </geometry>
+      <material name="bay_grey"/>
+    </visual>
+    <xacro:if value="${index + 1 &lt; last}">
+      <xacro:duct_floor index="${index + 1}" last="${last}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="duct_side" params="angle">
+    <xacro:property name="mid" value="${(bay_diameter + duct_length) / 2}"/>
+    <visual>
+      <origin xyz="${mid * cos(angle)} ${mid * sin(angle)} ${(vent_bottom + body_height - body_wall) / 2}" rpy="0 0 ${angle}"/>
+      <geometry>
+        <box size="${duct_length} ${duct_wall} ${body_height - body_wall - vent_bottom}"/>
+      </geometry>
+      <material name="bay_grey"/>
+    </visual>
+  </xacro:macro>
+
+  <link name="duct_link">
+    <!-- Box with about the same centre and spread of mass as the duct -->
+    <xacro:box_inertial mass="${duct_mass}" x="0.086" y="0.276" z="0.035" xyz="0.123 0 0.064"/>
+    <xacro:duct_floor index="${-shell_vent_last}" last="${shell_vent_last}"/>
+    <xacro:duct_side angle="${duct_half_angle}"/>
+    <xacro:duct_side angle="${-duct_half_angle}"/>
+  </link>
+
+  <joint name="duct_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="duct_link"/>
+  </joint>
+
+  <xacro:macro name="frame_bar" params="x y length width height z material">
+    <visual>
+      <origin xyz="${x} ${y} ${z}"/>
+      <geometry><box size="${length} ${width} ${height}"/></geometry>
+      <material name="${material}"/>
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="square_frame" params="size bar height z material">
+    <xacro:frame_bar x="0" y="${(size - bar) / 2}" length="${size}" width="${bar}" height="${height}" z="${z}" material="${material}"/>
+    <xacro:frame_bar x="0" y="${-(size - bar) / 2}" length="${size}" width="${bar}" height="${height}" z="${z}" material="${material}"/>
+    <xacro:frame_bar x="${(size - bar) / 2}" y="0" length="${bar}" width="${size}" height="${height}" z="${z}" material="${material}"/>
+    <xacro:frame_bar x="${-(size - bar) / 2}" y="0" length="${bar}" width="${size}" height="${height}" z="${z}" material="${material}"/>
+  </xacro:macro>
+
+  <xacro:macro name="grille_slat" params="x">
+    <xacro:frame_bar x="${x}" y="0" length="0.002" width="${grille_size}" height="0.0015" z="${grille_height - 0.00075}" material="bay_grey"/>
+  </xacro:macro>
+
+  <xacro:macro name="fan_blade" params="angle">
+    <visual>
+      <origin rpy="0.4 0 ${radians(angle)}"/>
+      <geometry><box size="${fan_size - 0.006} 0.009 0.001"/></geometry>
+      <material name="lidar_black"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- Removable roof. It carries the lidar, fan and deck, so they all lift off together.
        Origin: centre of the roof's top surface. -->
   <link name="roof_link">
     <xacro:cylinder_inertial mass="${roof_mass}" radius="${body_diameter / 2}" length="${body_wall}" xyz="0 0 ${-body_wall / 2}"/>
@@ -304,12 +401,62 @@
       <geometry>
         <cylinder radius="${body_diameter / 2}" length="${body_wall}"/>
       </geometry>
-      <material name="roof_white"/>
+      <material name="shell_color"/>
     </visual>
   </link>
 
   <xacro:service_joint name="roof_joint" child="roof_link" xyz="0 0 ${body_height}"
                        type="prismatic" axis="0 0 1" upper="0.15"/>
+
+  <!-- Fan under the roof, blowing down over the Pi. Origin: centre of the fan. -->
+  <link name="fan_link">
+    <xacro:box_inertial mass="${fan_mass}" x="${fan_size}" y="${fan_size}" z="${fan_thickness}"/>
+    <xacro:square_frame size="${fan_size}" bar="0.002" height="${fan_thickness}" z="0" material="lidar_black"/>
+    <visual>
+      <geometry><cylinder radius="0.009" length="0.008"/></geometry>
+      <material name="lidar_black"/>
+    </visual>
+    <xacro:fan_blade angle="0"/>
+    <xacro:fan_blade angle="60"/>
+    <xacro:fan_blade angle="120"/>
+  </link>
+
+  <joint name="fan_joint" type="fixed">
+    <parent link="roof_link"/>
+    <child link="fan_link"/>
+    <origin xyz="0 ${fan_y} ${-body_wall - fan_thickness / 2}"/>
+  </joint>
+
+  <!-- Dust filter and its clip-on grille, on top of the roof above the fan.
+       The hole in the roof itself comes with the meshes. Origin: on the roof's surface. -->
+  <link name="filter_link">
+    <visual>
+      <origin xyz="0 0 0.0005"/>
+      <geometry><box size="${fan_size} ${fan_size} 0.001"/></geometry>
+      <material name="lidar_black"/>
+    </visual>
+  </link>
+
+  <joint name="filter_joint" type="fixed">
+    <parent link="roof_link"/>
+    <child link="filter_link"/>
+    <origin xyz="0 ${fan_y} 0"/>
+  </joint>
+
+  <link name="grille_link">
+    <xacro:square_frame size="${grille_size}" bar="0.003" height="${grille_height}" z="${grille_height / 2}" material="bay_grey"/>
+    <xacro:grille_slat x="-0.0135"/>
+    <xacro:grille_slat x="-0.0067"/>
+    <xacro:grille_slat x="0"/>
+    <xacro:grille_slat x="0.0067"/>
+    <xacro:grille_slat x="0.0135"/>
+  </link>
+
+  <joint name="grille_joint" type="fixed">
+    <parent link="roof_link"/>
+    <child link="grille_link"/>
+    <origin xyz="0 ${fan_y} 0"/>
+  </joint>
 
   <!-- Rear door, hinged on its left edge. Origin: on the hinge line. -->
   <xacro:property name="hinge_angle" value="${pi - door_panels * pi / wall_panels}"/>
@@ -322,7 +469,7 @@
                         xyz="${door_centre_x - hinge_x} ${-hinge_y} ${(door_bottom + door_top) / 2}"/>
     <xacro:round_wall radius="${body_diameter / 2}" bottom="${door_bottom}" top="${door_top}"
                       first="${(wall_panels - door_panels) // 2}" last="${(wall_panels + door_panels) // 2}"
-                      material="door_orange" x="${-hinge_x}" y="${-hinge_y}"/>
+                      material="trim_color" x="${-hinge_x}" y="${-hinge_y}"/>
   </link>
 
   <xacro:service_joint name="rear_door_joint" child="rear_door_link" xyz="${hinge_x} ${hinge_y} 0"
@@ -456,6 +603,8 @@
     <child link="lidar_link"/>
     <origin xyz="0 0 ${lidar_scan_height - lidar_plate_bottom}"/>
   </joint>
+
+  <xacro:include filename="style.xacro"/>
 
   <xacro:friction link="left_wheel_link" mu="${wheel_mu}"/>
   <xacro:friction link="right_wheel_link" mu="${wheel_mu}"/>

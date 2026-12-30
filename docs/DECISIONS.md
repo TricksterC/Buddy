@@ -10,3 +10,43 @@
 8. **C++ for the robot core, Python for tooling and scripts.** The ros2_control interface and firmware must be C++, and robotics roles expect it; Python keeps test and evaluation tools quick to write.
 9. **Command sources publish continuously (≥ 10 Hz), not on change.** Required by decision 7; a one-shot command would be cut off after the timeout.
 10. **The repo is the colcon workspace:** packages in `src/`, with `build/`, `install/` and `log/` git-ignored.
+
+## v1: the URDF model
+
+These cover v1 only. Later versions may change them. Weights, friction and tipping are calculated or typical values until they are tested in Gazebo.
+
+### Body and drive
+
+11. **Round body, 360 mm across, 20 mm off the floor.** A circle can spin in place anywhere it fits. Height grew from 70 to 100 mm to make room inside.
+12. **Two 80 × 30 mm wheels, 290 mm apart, on a centred axle.** Buddy spins about its own centre, and a 37 mm motor fits inside the body.
+13. **Three ball casters: two in front, one at the rear.** One can't balance a centred axle, and a fourth wasn't needed. The pair is in front because braking and bumps throw weight forward.
+14. **Casters sit 1 mm above the floor.** This keeps weight on the drive wheels, and rocking under 0.5°.
+15. **Flat floors only.** On a ramp or sill the casters can lift the drive wheels: about 4.7 mm on a 5° ramp. The likely fix is sprung wheels, in a later version.
+16. **Limits: 0.5 m/s, 0.5 m/s², 0.5 Nm per wheel.** Fully loaded, a flat floor needs about 0.08 Nm per wheel, so there is plenty to spare.
+
+### Deck and lidar
+
+17. **Flat 360 mm plywood deck on four posts, for 1–2 kg.** Plywood is stiff, cheap, and about half the weight of acrylic.
+18. **RPLIDAR A1 under the deck, head centred.** Cargo can't block it and the whole deck stays usable. The four posts block about 15° in total, all at the same distance, so they are easy to filter out.
+19. **Lidar motor sunk into the body.** This lowers the deck by 20 mm compared with standoffs, and lets the lidar see lower obstacles.
+
+### Inside
+
+20. **One central bay with two levels: battery below, boards above.** The heavy battery stays low and central.
+21. **Battery slides out through a rear door.** It can be swapped with Buddy on the floor and loaded. A bottom hatch would mean flipping it over.
+22. **The roof lifts off with the lidar, fan and deck.** The boards can then be reached in one step.
+23. **Microcontroller updates go through the Raspberry Pi over USB.** Changing code shouldn't mean opening Buddy.
+24. **9-axis IMU at the exact centre, beside the ESP32.** On the spin axis, turning in place adds no false acceleration. Its compass is ignored, because the motors disturb it.
+25. **3-cell lithium battery and 37 mm geared motors.** Enough torque for a full load, and roughly 3 hours at 15 W.
+
+### Cooling
+
+26. **One filtered fan in the roof blows air in.** The Pi's own cooler only warms the air around it, so the bay needs fresh air. Blowing in pushes air out of every gap; sucking out would pull unfiltered dust in through them.
+27. **Air leaves at the front, through a duct.** Rear vents were rejected because air would skip the motor driver by leaving through the battery doorway. Vents all around would let in more dust with little gain. The duct stops air swirling between the two walls.
+
+### Model
+
+28. **Collision shapes are simple solids; looks are separate.** Simple shapes are faster and more stable to simulate.
+29. **Friction: 0.75 for wheels, 0.1 for casters, 0.4 for the rest.** The wheel value is about the average of tile, wood and low carpet.
+30. **Technical style in dark grey, black and orange (scheme B).** Schemes A and C remain available.
+31. **Work happens on `main`, and versions are git tags.** `v0.1` is the skeleton and `v0.2` the physics.

@@ -14,6 +14,9 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument(
+            'colors', default_value='B', choices=['A', 'B', 'C'],
+            description='Colour scheme'),
+        DeclareLaunchArgument(
             'service_view', default_value='false',
             description='Add sliders that open the rear door, roof and battery tray'),
         Node(
@@ -23,7 +26,8 @@ def generate_launch_description():
                 'robot_description': ParameterValue(
                     Command([
                         'xacro ', model,
-                        ' service_view:=', LaunchConfiguration('service_view')]), value_type=str),
+                        ' service_view:=', LaunchConfiguration('service_view'),
+                        ' colors:=', LaunchConfiguration('colors')]), value_type=str),
             }],
         ),
         Node(

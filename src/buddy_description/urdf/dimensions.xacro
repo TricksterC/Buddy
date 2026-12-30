@@ -91,4 +91,21 @@
   <xacro:property name="converter_x" value="0.0675"/>
   <xacro:property name="converter_y" value="-0.0325"/>
 
+  <!-- C1: cooling. A filtered fan in the roof blows in over the Pi. Air leaves
+       through slots at the front of the bay, along a duct, and out at the front of the shell. -->
+  <xacro:property name="fan_size" value="0.040"/>
+  <xacro:property name="fan_thickness" value="0.010"/>
+  <xacro:property name="fan_y" value="0.062"/>  <!-- above the Pi, but clear of the lidar -->
+  <xacro:property name="grille_size" value="0.046"/>
+  <xacro:property name="grille_height" value="0.003"/>
+  <xacro:property name="vent_bottom" value="0.060"/>  <!-- level with the boards -->
+  <xacro:property name="vent_top" value="0.080"/>
+  <xacro:property name="vent_slot_width" value="0.005"/>
+  <xacro:property name="shell_vent_first" value="3"/>  <!-- wall panels 3 to 7: 18 to 48 degrees, either side of the front light -->
+  <xacro:property name="shell_vent_last" value="8"/>
+  <xacro:property name="shell_vent_slots" value="8"/>  <!-- each side -->
+  <xacro:property name="bay_vent_panels" value="5"/>  <!-- 30 degrees each side of the front -->
+  <xacro:property name="bay_vent_slots" value="6"/>  <!-- each side -->
+  <xacro:property name="duct_wall" value="0.002"/>
+
 </robot>
