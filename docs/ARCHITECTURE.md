@@ -1,0 +1,47 @@
+# Architecture
+
+## Frames
+
+Axes follow REP-103: x forward, y left, z up. Every frame points the same way as `base_link` when the wheels are at zero.
+
+```
+base_footprint
+└── base_link
+    ├── left_wheel_link          turns
+    ├── right_wheel_link         turns
+    ├── front_left_caster_link
+    ├── front_right_caster_link
+    ├── rear_caster_link
+    ├── electronics_bay_link
+    ├── battery_link             slides out in the service view
+    ├── rear_door_link           opens in the service view
+    ├── board_tray_link
+    │   ├── imu_link
+    │   └── esp32_link
+    └── roof_link                lifts off in the service view
+        ├── deck_link
+        └── lidar_link
+```
+
+Positions in millimetres from `base_footprint`:
+
+| Frame | x | y | z | Origin |
+|---|---|---|---|---|
+| `base_footprint` | 0 | 0 | 0 | On the floor, below the robot's centre |
+| `base_link` | 0 | 0 | 20 | Centre of the body's underside |
+| `left_wheel_link`, `right_wheel_link` | 0 | ±145 | 40 | Centre of the wheel |
+| `front_left_caster_link`, `front_right_caster_link` | 121 | ±70 | 13.5 | Centre of the ball |
+| `rear_caster_link` | -140 | 0 | 13.5 | Centre of the ball |
+| `electronics_bay_link` | 0 | 0 | 20 | Same as `base_link` |
+| `battery_link` | 0 | 0 | 35 | Centre of the battery's underside |
+| `rear_door_link` | -171 | 56 | 20 | On the hinge line |
+| `board_tray_link` | 0 | 0 | 80 | Centre of the tray's top |
+| `imu_link` | 0 | 0 | 82 | Centre of the IMU, on the spin axis |
+| `esp32_link` | 0 | -29 | 86.5 | Centre of the board |
+| `roof_link` | 0 | 0 | 120 | Centre of the roof's top |
+| `deck_link` | 0 | 0 | 173 | Centre of the deck's top, where cargo sits |
+| `lidar_link` | 0 | 0 | 141 | Where the scan plane meets the spin axis |
+
+The sizes behind these numbers are in [`dimensions.xacro`](../src/buddy_description/urdf/dimensions.xacro). Update this table when they change.
+
+`odom` and `map` are not in the URDF. They will come from the drive and mapping software.

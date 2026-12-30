@@ -2,7 +2,7 @@
 
 An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck that carries 1–2 kg. Built on ROS 2 Jazzy.
 
-**Status:** v1, building the URDF model step by step. The skeleton is nearly done; physics and appearance come next, then Gazebo simulation.
+**Status:** v1, building the URDF model step by step. The skeleton is done (`v0.1`). Physics is next, then appearance, then Gazebo simulation.
 
 | Closed | Opened for service |
 |---|---|
@@ -19,7 +19,7 @@ Colours and see-through walls are placeholders until the appearance phase.
 | Casters | Three 25 mm balls: two in front, one at the rear |
 | Deck | 360 mm across, 173 mm above the floor, on four posts |
 | Lidar | RPLIDAR A1, centred under the deck, scanning at 141 mm |
-| Inside | Central bay: battery below, circuit boards above |
+| Inside | Central bay: battery below, 9-axis IMU and ESP32 above |
 | Access | Rear door for the battery; the roof lifts off with the lidar and deck |
 
 All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions.xacro).
@@ -42,5 +42,6 @@ Add `service_view:=true` to the last command for sliders that open the door, lif
 
 ## More
 
+- [Architecture and frames](docs/ARCHITECTURE.md)
 - [Decisions](docs/DECISIONS.md)
 - [Problems an AMR must solve](docs/PROBLEMS.md)

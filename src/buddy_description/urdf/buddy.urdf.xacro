@@ -25,6 +25,12 @@
   <material name="board_green">
     <color rgba="0.10 0.45 0.20 1.0"/>
   </material>
+  <material name="imu_red">
+    <color rgba="0.80 0.15 0.15 1.0"/>
+  </material>
+  <material name="esp32_purple">
+    <color rgba="0.55 0.35 0.80 1.0"/>
+  </material>
   <material name="wheel_dark">
     <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
@@ -274,6 +280,30 @@
     <child link="board_tray_link"/>
     <origin xyz="0 0 ${board_tray_bottom + board_tray_thickness}"/>
   </joint>
+
+  <!-- A circuit board lying on the board tray.
+       Origin: centre of the board, with x forward, y left, z up like the body. -->
+  <xacro:macro name="tray_board" params="name y length width height material">
+    <link name="${name}_link">
+      <visual>
+        <geometry>
+          <box size="${length} ${width} ${height}"/>
+        </geometry>
+        <material name="${material}"/>
+      </visual>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="board_tray_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="0 ${y} ${height / 2}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- The IMU board must be mounted with its axes matching imu_link. -->
+  <xacro:tray_board name="imu" y="0" length="${imu_length}" width="${imu_width}" height="${imu_height}" material="imu_red"/>
+  <xacro:tray_board name="esp32" y="${-(imu_width / 2 + board_spacing + esp32_width / 2)}"
+                    length="${esp32_length}" width="${esp32_width}" height="${esp32_height}" material="esp32_purple"/>
 
   <!-- One upright cylinder of the lidar; bottom and top are datasheet heights. -->
   <xacro:macro name="lidar_cylinder" params="x diameter bottom top">

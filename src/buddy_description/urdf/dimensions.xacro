@@ -59,4 +59,13 @@
   <xacro:property name="lidar_scan_height" value="0.042"/>
   <xacro:property name="lidar_top" value="0.051"/>
 
+  <!-- A6: boards on the board tray. The IMU is on the robot's spin axis. -->
+  <xacro:property name="imu_length" value="0.025"/>  <!-- 9-axis breakout, BNO085 size -->
+  <xacro:property name="imu_width" value="0.020"/>
+  <xacro:property name="imu_height" value="0.004"/>
+  <xacro:property name="esp32_length" value="0.055"/>
+  <xacro:property name="esp32_width" value="0.028"/>
+  <xacro:property name="esp32_height" value="0.013"/>
+  <xacro:property name="board_spacing" value="0.005"/>  <!-- between the IMU and the ESP32 -->
+
 </robot>
