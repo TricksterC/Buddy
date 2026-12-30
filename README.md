@@ -2,7 +2,7 @@
 
 An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck that carries 1–2 kg. Built on ROS 2 Jazzy.
 
-**Status:** v1, building the URDF model step by step. The skeleton is done (`v0.1`). Physics is next, then appearance, then Gazebo simulation.
+**Status:** v1, building the URDF model step by step. The skeleton (`v0.1`) and physics (`v0.2`) are done. Appearance is next, then Gazebo simulation.
 
 | Closed | Opened for service |
 |---|---|

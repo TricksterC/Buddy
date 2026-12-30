@@ -10,6 +10,7 @@
   <xacro:include filename="masses.xacro"/>
   <xacro:include filename="inertia.xacro"/>
   <xacro:include filename="limits.xacro"/>
+  <xacro:include filename="friction.xacro"/>
 
   <!-- Placeholder colours until phase C. The body is see-through because it
        has no wheel wells yet and would hide the wheels. -->
@@ -209,12 +210,12 @@
         </geometry>
         <material name="caster_housing_grey"/>
       </visual>
-      <collision name="${name}_caster_ball">
+      <collision>
         <geometry>
           <sphere radius="${caster_ball_diameter / 2}"/>
         </geometry>
       </collision>
-      <collision name="${name}_caster_housing">
+      <collision>
         <origin xyz="0 0 ${caster_housing_height / 2 - caster_housing_drop - ball_z}"/>
         <geometry>
           <cylinder radius="${caster_housing_diameter / 2}" length="${caster_housing_height}"/>
@@ -436,13 +437,13 @@
     <!-- Motor -->
     <xacro:lidar_cylinder x="${-lidar_motor_offset}" diameter="${lidar_motor_diameter}" bottom="0" top="${lidar_plate_top}"/>
     <!-- Only the part above the roof: the head, and the end of the plate over the motor -->
-    <collision name="lidar_head">
+    <collision>
       <origin xyz="0 0 ${(lidar_plate_bottom + lidar_top) / 2 - lidar_scan_height}"/>
       <geometry>
         <cylinder radius="${lidar_head_diameter / 2}" length="${lidar_top - lidar_plate_bottom}"/>
       </geometry>
     </collision>
-    <collision name="lidar_plate">
+    <collision>
       <origin xyz="${-lidar_motor_offset} 0 ${(lidar_plate_bottom + lidar_plate_top) / 2 - lidar_scan_height}"/>
       <geometry>
         <cylinder radius="${lidar_motor_diameter / 2}" length="${lidar_plate_top - lidar_plate_bottom}"/>
@@ -455,5 +456,14 @@
     <child link="lidar_link"/>
     <origin xyz="0 0 ${lidar_scan_height - lidar_plate_bottom}"/>
   </joint>
+
+  <xacro:friction link="left_wheel_link" mu="${wheel_mu}"/>
+  <xacro:friction link="right_wheel_link" mu="${wheel_mu}"/>
+  <xacro:friction link="front_left_caster_link" mu="${caster_mu}"/>
+  <xacro:friction link="front_right_caster_link" mu="${caster_mu}"/>
+  <xacro:friction link="rear_caster_link" mu="${caster_mu}"/>
+  <xacro:friction link="base_link" mu="${body_mu}"/>
+  <xacro:friction link="deck_link" mu="${body_mu}"/>
+  <xacro:friction link="lidar_link" mu="${body_mu}"/>
 
 </robot>

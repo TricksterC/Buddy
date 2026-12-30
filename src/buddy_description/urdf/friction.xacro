@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Coefficients of friction (mu). Used by Gazebo only; plain URDF has no friction. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="wheel_mu" value="0.75"/>  <!-- between smooth tile (0.6), wood (0.8) and low carpet (0.9) -->
+  <xacro:property name="caster_mu" value="0.1"/>  <!-- stands in for a rolling, slightly dusty ball -->
+  <xacro:property name="body_mu" value="0.4"/>  <!-- plastic and wood: body, deck, posts, lidar -->
+
+  <!-- Leave <collision> tags unnamed in these links: Gazebo's converter matches friction
+       by link name, and silently skips collisions that have names of their own. -->
+  <!-- mu1 and mu2 are the two directions along the surface. Same grip in both. -->
+  <xacro:macro name="friction" params="link mu">
+    <gazebo reference="${link}">
+      <mu1>${mu}</mu1>
+      <mu2>${mu}</mu2>
+    </gazebo>
+  </xacro:macro>
+
+</robot>
