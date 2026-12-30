@@ -14,6 +14,12 @@
   <material name="deck_grey">
     <color rgba="0.25 0.26 0.28 1.0"/>
   </material>
+  <material name="bay_teal">
+    <color rgba="0.10 0.60 0.60 0.4"/>
+  </material>
+  <material name="lidar_black">
+    <color rgba="0.08 0.08 0.09 1.0"/>
+  </material>
   <material name="caster_housing_grey">
     <color rgba="0.35 0.35 0.38 1.0"/>
   </material>
@@ -127,6 +133,61 @@
     <parent link="base_link"/>
     <child link="deck_link"/>
     <origin xyz="0 0 ${body_height + deck_gap + deck_thickness}"/>
+  </joint>
+
+  <!-- Electronics bay. Drawn as a tinted volume for now: basic shapes can't be
+       hollow, so the real cavity comes with the body mesh in phase C.
+       Origin: centre of the bay floor. -->
+  <link name="electronics_bay_link">
+    <visual>
+      <origin xyz="0 0 ${(body_height - 2 * body_wall) / 2}"/>
+      <geometry>
+        <cylinder radius="${bay_diameter / 2}" length="${body_height - 2 * body_wall}"/>
+      </geometry>
+      <material name="bay_teal"/>
+    </visual>
+  </link>
+
+  <joint name="electronics_bay_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="electronics_bay_link"/>
+    <origin xyz="0 0 ${body_wall}"/>
+  </joint>
+
+  <!-- One upright cylinder of the lidar; bottom and top are datasheet heights. -->
+  <xacro:macro name="lidar_cylinder" params="x diameter bottom top">
+    <visual>
+      <origin xyz="${x} 0 ${(bottom + top) / 2 - lidar_scan_height}"/>
+      <geometry>
+        <cylinder radius="${diameter / 2}" length="${top - bottom}"/>
+      </geometry>
+      <material name="lidar_black"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- Origin: where the scan plane meets the head's spin axis.
+       The motor points backwards and is sunk into the body. -->
+  <link name="lidar_link">
+    <!-- Spinning head, and the narrower spindle under it -->
+    <xacro:lidar_cylinder x="0" diameter="${lidar_head_diameter}" bottom="${lidar_head_bottom}" top="${lidar_top}"/>
+    <xacro:lidar_cylinder x="0" diameter="0.050" bottom="${lidar_plate_top}" top="${lidar_head_bottom}"/>
+    <!-- Mounting plate: round under the head, tapering to the motor -->
+    <xacro:lidar_cylinder x="0" diameter="${lidar_head_diameter}" bottom="${lidar_plate_bottom}" top="${lidar_plate_top}"/>
+    <visual>
+      <origin xyz="${-lidar_motor_offset / 2} 0 ${(lidar_plate_bottom + lidar_plate_top) / 2 - lidar_scan_height}"/>
+      <geometry>
+        <box size="${lidar_motor_offset} 0.044 ${lidar_plate_top - lidar_plate_bottom}"/>
+      </geometry>
+      <material name="lidar_black"/>
+    </visual>
+    <!-- Motor -->
+    <xacro:lidar_cylinder x="${-lidar_motor_offset}" diameter="${lidar_motor_diameter}" bottom="0" top="${lidar_plate_top}"/>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${body_height + lidar_scan_height - lidar_plate_bottom}"/>
   </joint>
 
 </robot>

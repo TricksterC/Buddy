@@ -24,8 +24,24 @@
   <!-- A4: cargo deck on posts, with the lidar in the gap below it -->
   <xacro:property name="deck_diameter" value="0.360"/>
   <xacro:property name="deck_thickness" value="0.008"/>
-  <xacro:property name="deck_gap" value="0.065"/>  <!-- body top to deck underside, fits an RPLIDAR A1 -->
+  <xacro:property name="deck_gap" value="0.045"/>  <!-- body top to deck underside, fits a sunk RPLIDAR A1 -->
   <xacro:property name="post_diameter" value="0.010"/>
   <xacro:property name="post_radius" value="0.160"/>  <!-- distance from robot centre -->
+
+  <!-- A5: electronics bay, a cavity inside the body, concentric with it.
+       Must stay inside the caster housings (122.5 mm) and wheels (130 mm). -->
+  <xacro:property name="bay_diameter" value="0.230"/>
+  <xacro:property name="body_wall" value="0.003"/>  <!-- body floor and roof thickness -->
+
+  <!-- A5: RPLIDAR A1, from the datasheet drawing (figure 5-2).
+       Heights are measured from the base of its motor. -->
+  <xacro:property name="lidar_head_diameter" value="0.070"/>
+  <xacro:property name="lidar_motor_diameter" value="0.032"/>
+  <xacro:property name="lidar_motor_offset" value="0.0455"/>  <!-- head axis to motor axis -->
+  <xacro:property name="lidar_plate_bottom" value="0.021"/>  <!-- rests on the body top -->
+  <xacro:property name="lidar_plate_top" value="0.0265"/>
+  <xacro:property name="lidar_head_bottom" value="0.0315"/>
+  <xacro:property name="lidar_scan_height" value="0.042"/>
+  <xacro:property name="lidar_top" value="0.051"/>
 
 </robot>
