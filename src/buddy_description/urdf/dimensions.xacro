@@ -31,7 +31,22 @@
   <!-- A5: electronics bay, a cavity inside the body, concentric with it.
        Must stay inside the caster housings (122.5 mm) and wheels (130 mm). -->
   <xacro:property name="bay_diameter" value="0.230"/>
-  <xacro:property name="body_wall" value="0.003"/>  <!-- body floor and roof thickness -->
+  <xacro:property name="body_wall" value="0.003"/>  <!-- shell, floor, roof and bay wall thickness -->
+
+  <!-- A5: service access. Heights are above the body's underside. The battery
+       must slide out over the rear caster housing, whose top is at 12 mm. -->
+  <xacro:property name="wall_panels" value="60"/>  <!-- flat panels that make up each round wall -->
+  <xacro:property name="door_panels" value="6"/>  <!-- shell panels in the door, about 111 mm wide -->
+  <xacro:property name="bay_opening_panels" value="10"/>  <!-- bay wall opening, about 115 mm wide -->
+  <xacro:property name="door_bottom" value="0.012"/>
+  <xacro:property name="door_top" value="0.057"/>
+  <xacro:property name="battery_length" value="0.150"/>  <!-- provisional, until a battery is chosen -->
+  <xacro:property name="battery_width" value="0.090"/>
+  <xacro:property name="battery_height" value="0.040"/>
+  <xacro:property name="battery_tray_thickness" value="0.002"/>
+  <xacro:property name="board_tray_bottom" value="0.058"/>
+  <xacro:property name="board_tray_thickness" value="0.002"/>
+  <xacro:property name="board_tray_diameter" value="0.210"/>
 
   <!-- A5: RPLIDAR A1, from the datasheet drawing (figure 5-2).
        Heights are measured from the base of its motor. -->

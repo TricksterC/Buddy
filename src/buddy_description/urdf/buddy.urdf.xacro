@@ -1,12 +1,29 @@
 <?xml version="1.0"?>
 <robot name="buddy" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+  <!-- true: the door, roof and battery can be moved, to inspect the service access.
+       false: they are fixed, as when the robot is driving. -->
+  <xacro:arg name="service_view" default="false"/>
+  <xacro:property name="service_view" value="$(arg service_view)"/>
+
   <xacro:include filename="dimensions.xacro"/>
 
   <!-- Placeholder colours until phase C. The body is see-through because it
        has no wheel wells yet and would hide the wheels. -->
   <material name="body_white">
     <color rgba="0.92 0.92 0.90 0.5"/>
+  </material>
+  <material name="roof_white">
+    <color rgba="0.92 0.92 0.90 0.8"/>
+  </material>
+  <material name="door_orange">
+    <color rgba="0.95 0.50 0.15 1.0"/>
+  </material>
+  <material name="battery_blue">
+    <color rgba="0.15 0.35 0.75 1.0"/>
+  </material>
+  <material name="board_green">
+    <color rgba="0.10 0.45 0.20 1.0"/>
   </material>
   <material name="wheel_dark">
     <color rgba="0.15 0.15 0.15 1.0"/>
@@ -30,15 +47,59 @@
   <!-- On the floor, directly below the robot's centre -->
   <link name="base_footprint"/>
 
-  <!-- Origin: centre of the body's underside. x forward, y left, z up. -->
+  <!-- Part of a round wall, made of flat panels so that it is hollow.
+       Panels first to last-1 are drawn, counted anticlockwise from straight ahead.
+       x, y: where the wall's centre is, in the link's frame. -->
+  <xacro:macro name="round_wall" params="radius bottom top first last material x:=0 y:=0">
+    <xacro:if value="${first &lt; last}">
+      <xacro:property name="angle" value="${(first + 0.5) * 2 * pi / wall_panels}"/>
+      <xacro:property name="mid" value="${radius - body_wall / 2}"/>
+      <visual>
+        <origin xyz="${x + mid * cos(angle)} ${y + mid * sin(angle)} ${(bottom + top) / 2}" rpy="0 0 ${angle}"/>
+        <geometry>
+          <box size="${body_wall} ${2 * radius * tan(pi / wall_panels)} ${top - bottom}"/>
+        </geometry>
+        <material name="${material}"/>
+      </visual>
+      <xacro:round_wall radius="${radius}" bottom="${bottom}" top="${top}" first="${first + 1}" last="${last}" material="${material}" x="${x}" y="${y}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- A full round wall with an opening at the rear, at door height. -->
+  <xacro:macro name="round_wall_with_opening" params="radius opening_panels material">
+    <xacro:property name="open_first" value="${(wall_panels - opening_panels) // 2}"/>
+    <xacro:property name="open_last" value="${(wall_panels + opening_panels) // 2}"/>
+    <xacro:property name="wall_top" value="${body_height - body_wall}"/>
+    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${wall_top}" first="0" last="${open_first}" material="${material}"/>
+    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${wall_top}" first="${open_last}" last="${wall_panels}" material="${material}"/>
+    <xacro:round_wall radius="${radius}" bottom="${body_wall}" top="${door_bottom}" first="${open_first}" last="${open_last}" material="${material}"/>
+    <xacro:round_wall radius="${radius}" bottom="${door_top}" top="${wall_top}" first="${open_first}" last="${open_last}" material="${material}"/>
+  </xacro:macro>
+
+  <!-- A joint that is fixed, except in the service view. -->
+  <xacro:macro name="service_joint" params="name child xyz type axis upper">
+    <joint name="${name}" type="${type if service_view else 'fixed'}">
+      <parent link="base_link"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}"/>
+      <xacro:if value="${service_view}">
+        <axis xyz="${axis}"/>
+        <limit lower="0" upper="${upper}" effort="1" velocity="1"/>
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+
+  <!-- Body floor and outer shell. The roof is a separate part.
+       Origin: centre of the body's underside. x forward, y left, z up. -->
   <link name="base_link">
     <visual>
-      <origin xyz="0 0 ${body_height / 2}"/>
+      <origin xyz="0 0 ${body_wall / 2}"/>
       <geometry>
-        <cylinder radius="${body_diameter / 2}" length="${body_height}"/>
+        <cylinder radius="${body_diameter / 2}" length="${body_wall}"/>
       </geometry>
       <material name="body_white"/>
     </visual>
+    <xacro:round_wall_with_opening radius="${body_diameter / 2}" opening_panels="${door_panels}" material="body_white"/>
   </link>
 
   <joint name="base_footprint_joint" type="fixed">
@@ -130,28 +191,88 @@
   </link>
 
   <joint name="deck_joint" type="fixed">
-    <parent link="base_link"/>
+    <parent link="roof_link"/>
     <child link="deck_link"/>
-    <origin xyz="0 0 ${body_height + deck_gap + deck_thickness}"/>
+    <origin xyz="0 0 ${deck_gap + deck_thickness}"/>
   </joint>
 
-  <!-- Electronics bay. Drawn as a tinted volume for now: basic shapes can't be
-       hollow, so the real cavity comes with the body mesh in phase C.
-       Origin: centre of the bay floor. -->
+  <!-- Wall of the electronics bay, open at the rear for the battery.
+       Origin: same as base_link. -->
   <link name="electronics_bay_link">
-    <visual>
-      <origin xyz="0 0 ${(body_height - 2 * body_wall) / 2}"/>
-      <geometry>
-        <cylinder radius="${bay_diameter / 2}" length="${body_height - 2 * body_wall}"/>
-      </geometry>
-      <material name="bay_teal"/>
-    </visual>
+    <xacro:round_wall_with_opening radius="${bay_diameter / 2}" opening_panels="${bay_opening_panels}" material="bay_teal"/>
   </link>
 
   <joint name="electronics_bay_joint" type="fixed">
     <parent link="base_link"/>
     <child link="electronics_bay_link"/>
-    <origin xyz="0 0 ${body_wall}"/>
+  </joint>
+
+  <!-- Removable roof. It carries the lidar and the deck, so all three lift off together.
+       Origin: centre of the roof's top surface. -->
+  <link name="roof_link">
+    <visual>
+      <origin xyz="0 0 ${-body_wall / 2}"/>
+      <geometry>
+        <cylinder radius="${body_diameter / 2}" length="${body_wall}"/>
+      </geometry>
+      <material name="roof_white"/>
+    </visual>
+  </link>
+
+  <xacro:service_joint name="roof_joint" child="roof_link" xyz="0 0 ${body_height}"
+                       type="prismatic" axis="0 0 1" upper="0.15"/>
+
+  <!-- Rear door, hinged on its left edge. Origin: on the hinge line. -->
+  <xacro:property name="hinge_angle" value="${pi - door_panels * pi / wall_panels}"/>
+  <xacro:property name="hinge_x" value="${body_diameter / 2 * cos(hinge_angle)}"/>
+  <xacro:property name="hinge_y" value="${body_diameter / 2 * sin(hinge_angle)}"/>
+  <link name="rear_door_link">
+    <xacro:round_wall radius="${body_diameter / 2}" bottom="${door_bottom}" top="${door_top}"
+                      first="${(wall_panels - door_panels) // 2}" last="${(wall_panels + door_panels) // 2}"
+                      material="door_orange" x="${-hinge_x}" y="${-hinge_y}"/>
+  </link>
+
+  <xacro:service_joint name="rear_door_joint" child="rear_door_link" xyz="${hinge_x} ${hinge_y} 0"
+                       type="revolute" axis="0 0 -1" upper="${radians(110)}"/>
+
+  <!-- Battery on its tray, slides out through the rear door.
+       Origin: centre of the battery's underside. -->
+  <link name="battery_link">
+    <visual>
+      <origin xyz="0 0 ${battery_height / 2}"/>
+      <geometry>
+        <box size="${battery_length} ${battery_width} ${battery_height}"/>
+      </geometry>
+      <material name="battery_blue"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 ${-battery_tray_thickness / 2}"/>
+      <geometry>
+        <box size="${battery_length + 0.010} ${battery_width + 0.010} ${battery_tray_thickness}"/>
+      </geometry>
+      <material name="battery_blue"/>
+    </visual>
+  </link>
+
+  <xacro:service_joint name="battery_joint" child="battery_link" xyz="0 0 ${door_bottom + 0.001 + battery_tray_thickness}"
+                       type="prismatic" axis="-1 0 0" upper="0.27"/>
+
+  <!-- Tray for the Pi, ESP32 and motor driver, reached by lifting the roof.
+       Origin: centre of the tray's top surface. -->
+  <link name="board_tray_link">
+    <visual>
+      <origin xyz="0 0 ${-board_tray_thickness / 2}"/>
+      <geometry>
+        <cylinder radius="${board_tray_diameter / 2}" length="${board_tray_thickness}"/>
+      </geometry>
+      <material name="board_green"/>
+    </visual>
+  </link>
+
+  <joint name="board_tray_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="board_tray_link"/>
+    <origin xyz="0 0 ${board_tray_bottom + board_tray_thickness}"/>
   </joint>
 
   <!-- One upright cylinder of the lidar; bottom and top are datasheet heights. -->
@@ -185,9 +306,9 @@
   </link>
 
   <joint name="lidar_joint" type="fixed">
-    <parent link="base_link"/>
+    <parent link="roof_link"/>
     <child link="lidar_link"/>
-    <origin xyz="0 0 ${body_height + lidar_scan_height - lidar_plate_bottom}"/>
+    <origin xyz="0 0 ${lidar_scan_height - lidar_plate_bottom}"/>
   </joint>
 
 </robot>
