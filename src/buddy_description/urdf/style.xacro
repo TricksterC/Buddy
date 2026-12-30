@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- C1: technical style. Looks only: no mass and no collision.
+<!-- Technical style and controls. Looks only: no collision, and no mass except the control panel.
      Each colour has its own link, because RViz drew mixed-colour links in one colour. -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
@@ -93,6 +93,96 @@
       <xacro:deck_screw angle="135"/>
       <xacro:deck_screw angle="-135"/>
       <xacro:deck_screw angle="-45"/>
+    </shapes>
+  </xacro:style_link>
+
+  <!-- Control panel at the rear. Buttons and LEDs are placeholders.
+       Seen from behind, left to right: power, battery, Wi-Fi, fault, stop. -->
+  <xacro:property name="panel_z" value="${(panel_bottom + panel_top) / 2}"/>
+  <xacro:property name="led_z" value="${panel_z + 0.003}"/>  <!-- LEDs and buttons -->
+  <xacro:property name="label_z" value="${panel_z - 0.0075}"/>  <!-- bottom of the letters -->
+
+  <xacro:style_link name="control_panel_link" parent="base_link">
+    <shapes>
+      <xacro:box_inertial mass="${control_panel_mass}" x="0.025" y="0.110" z="${panel_top - panel_bottom}" xyz="${0.0125 - body_diameter / 2} 0 ${panel_z}"/>
+      <xacro:round_wall radius="${skin_radius}" bottom="${panel_bottom}" top="${panel_top}" first="${door_first}" last="${door_last}" material="trim_color"/>
+    </shapes>
+  </xacro:style_link>
+
+  <!-- Round part facing outwards, almost flush with the panel. angle in degrees. -->
+  <xacro:macro name="panel_round" params="name angle z diameter material">
+    <xacro:style_link name="${name}" parent="base_link">
+      <shapes>
+        <visual>
+          <origin xyz="${(body_diameter / 2 - 0.0005) * cos(radians(angle))} ${(body_diameter / 2 - 0.0005) * sin(radians(angle))} ${z}" rpy="0 ${pi / 2} ${radians(angle)}"/>
+          <geometry><cylinder radius="${diameter / 2}" length="0.004"/></geometry>
+          <material name="${material}"/>
+        </visual>
+      </shapes>
+    </xacro:style_link>
+  </xacro:macro>
+
+  <xacro:panel_round name="power_button_link" angle="166" z="${led_z}" diameter="${button_diameter}" material="screw_steel"/>
+  <xacro:panel_round name="stop_button_link" angle="194" z="${led_z}" diameter="${button_diameter}" material="signal_red"/>
+
+  <!-- All LEDs share one colour, and are simply on or off -->
+  <xacro:macro name="status_led" params="name angle on">
+    <xacro:panel_round name="${name}_led_link" angle="${angle}" z="${led_z}" diameter="${led_diameter}" material="${'accent_color' if on else 'led_off'}"/>
+    <xacro:if value="${on}">
+      <xacro:glow link="${name}_led_link" rgba="${scheme['accent']}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:status_led name="battery" angle="174" on="true"/>
+  <xacro:status_led name="wifi" angle="180" on="true"/>
+  <xacro:status_led name="fault" angle="186" on="false"/>
+  <xacro:glow link="lights_link" rgba="${scheme['accent']}"/>
+
+  <!-- Letters built from boxes on a pixel grid, 5 pixels tall.
+       Each letter: width, then strokes as (left, bottom, width, height). -->
+  <xacro:property name="font" value="${dict(
+    A=(3, [(0,0,1,4), (2,0,1,4), (1,4,1,1), (1,2,1,1)]),
+    B=(3, [(0,0,1,5), (1,4,1,1), (1,2,1,1), (1,0,1,1), (2,3,1,1), (2,1,1,1)]),
+    F=(3, [(0,0,1,5), (1,4,2,1), (1,2,1,1)]),
+    I=(1, [(0,0,1,5)]),
+    L=(3, [(0,0,1,5), (1,0,2,1)]),
+    O=(3, [(0,0,1,5), (2,0,1,5), (1,4,1,1), (1,0,1,1)]),
+    P=(3, [(0,0,1,5), (1,4,1,1), (1,2,1,1), (2,3,1,1)]),
+    R=(3, [(0,0,1,5), (1,4,1,1), (1,2,1,1), (2,3,1,1), (2,0,1,2)]),
+    S=(3, [(0,4,3,1), (0,3,1,1), (0,2,3,1), (2,1,1,1), (0,0,3,1)]),
+    T=(3, [(0,4,3,1), (1,0,1,4)]),
+    U=(3, [(0,0,1,5), (2,0,1,5), (1,0,1,1)]),
+    W=(5, [(0,1,1,4), (4,1,1,4), (2,1,1,2), (1,0,1,1), (3,0,1,1)]))}"/>
+
+  <xacro:macro name="label_strokes" params="angle left strokes">
+    <xacro:if value="${len(strokes) > 0}">
+      <xacro:property name="s" value="${strokes[0]}"/>
+      <!-- Each stroke follows the curve of the shell -->
+      <xacro:property name="a" value="${radians(angle) + (left + s[0] + s[2] / 2.0) * label_pixel / (body_diameter / 2)}"/>
+      <visual>
+        <origin xyz="${(skin_radius + 0.0001) * cos(a)} ${(skin_radius + 0.0001) * sin(a)} ${label_z + (s[1] + s[3] / 2.0) * label_pixel}" rpy="0 0 ${a}"/>
+        <geometry><box size="0.001 ${s[2] * label_pixel} ${s[3] * label_pixel}"/></geometry>
+        <material name="label_white"/>
+      </visual>
+      <xacro:label_strokes angle="${angle}" left="${left}" strokes="${strokes[1:]}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="label_letters" params="text angle left">
+    <xacro:if value="${len(text) > 0}">
+      <xacro:label_strokes angle="${angle}" left="${left}" strokes="${font[text[0]][1]}"/>
+      <xacro:label_letters text="${text[1:]}" angle="${angle}" left="${left + font[text[0]][0] + 1}"/>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- left: minus half the width in pixels, to centre the text -->
+  <xacro:style_link name="labels_link" parent="base_link">
+    <shapes>
+      <xacro:label_letters text="PWR" angle="166" left="-6.5"/>
+      <xacro:label_letters text="STOP" angle="194" left="-7.5"/>
+      <xacro:label_letters text="BATT" angle="174" left="-7.5"/>
+      <xacro:label_letters text="WIFI" angle="180" left="-6.5"/>
+      <xacro:label_letters text="FAULT" angle="186" left="-9.5"/>
     </shapes>
   </xacro:style_link>
 

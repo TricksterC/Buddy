@@ -1,6 +1,6 @@
 # Architecture
 
-This describes **v1**, the URDF model. The reasons behind it are in [DECISIONS.md](DECISIONS.md).
+This describes **v1 of the URDF model**. The reasons behind it are in [DECISIONS.md](DECISIONS.md).
 
 ## Layout
 
@@ -13,6 +13,7 @@ From top to bottom:
 | Roof | Lifts off with the deck, lidar and fan |
 | Bay, upper level | Raspberry Pi, ESP32, IMU, motor driver, power converter |
 | Bay, lower level | Battery, between the two drive motors |
+| Rear of the shell | Control panel, with the battery door below it |
 | Under the body | Wheels and casters |
 
 ## Cooling
@@ -41,6 +42,13 @@ base_footprint
     ├── lights_link              looks only
     ├── shell_trim_link          looks only
     ├── shell_screws_link        looks only
+    ├── control_panel_link
+    ├── power_button_link        looks only
+    ├── battery_led_link         looks only
+    ├── wifi_led_link            looks only
+    ├── fault_led_link           looks only
+    ├── stop_button_link         looks only
+    ├── labels_link              looks only
     ├── electronics_bay_link
     ├── duct_link
     ├── battery_link             slides out in the service view
@@ -72,6 +80,7 @@ Positions in millimetres from `base_footprint`:
 | `rear_caster_link` | -140 | 0 | 13.5 | Centre of the ball |
 | `electronics_bay_link`, `duct_link` | 0 | 0 | 20 | Same as `base_link` |
 | `bumper_link`, `lights_link`, `shell_trim_link`, `shell_screws_link` | 0 | 0 | 20 | Same as `base_link` |
+| `control_panel_link`, `power_button_link`, `battery_led_link`, `wifi_led_link`, `fault_led_link`, `stop_button_link`, `labels_link` | 0 | 0 | 20 | Same as `base_link` |
 | `battery_link` | 0 | 0 | 35 | Centre of the battery's underside |
 | `rear_door_link` | -171 | 56 | 20 | On the hinge line |
 | `board_tray_link` | 0 | 0 | 80 | Centre of the tray's top |

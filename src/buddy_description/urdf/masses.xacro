@@ -39,6 +39,7 @@
   <xacro:property name="motor_driver_mass" value="0.050"/>
   <xacro:property name="converter_mass" value="0.050"/>
   <xacro:property name="fan_mass" value="0.020"/>  <!-- with grille and filter -->
+  <xacro:property name="control_panel_mass" value="0.050"/>  <!-- buttons and LEDs -->
   <xacro:property name="wiring_mass" value="0.100"/>  <!-- spread over the board tray -->
 
 </robot>

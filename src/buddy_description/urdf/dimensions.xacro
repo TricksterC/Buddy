@@ -108,4 +108,11 @@
   <xacro:property name="bay_vent_slots" value="6"/>  <!-- each side -->
   <xacro:property name="duct_wall" value="0.002"/>
 
+  <!-- C6: control panel at the rear, between the battery door and the light ring -->
+  <xacro:property name="panel_bottom" value="0.059"/>
+  <xacro:property name="panel_top" value="0.080"/>
+  <xacro:property name="button_diameter" value="0.012"/>  <!-- power and stop -->
+  <xacro:property name="led_diameter" value="0.005"/>
+  <xacro:property name="label_pixel" value="0.0007"/>  <!-- letters are 5 pixels tall -->
+
 </robot>

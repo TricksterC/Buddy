@@ -2,20 +2,20 @@
 
 An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck that carries 1–2 kg. Built on ROS 2 Jazzy.
 
-**Status:** v1, building the URDF model step by step. The skeleton (`v0.1`) and physics (`v0.2`) are done. Appearance is in progress, then comes Gazebo simulation.
+**Status:** v1 of the URDF model is complete. Gazebo simulation and the ROS 2 software come next, with their own versions.
 
-| Closed | Opened for service |
-|---|---|
-| ![Buddy in RViz, closed](docs/images/buddy.png) | ![Buddy in RViz with the roof lifted, rear door open and battery sliding out](docs/images/buddy_open.png) |
+| Front | Rear | Opened for service |
+|---|---|---|
+| ![Buddy from the front](docs/images/buddy.png) | ![Buddy from the rear, with the control panel above the battery door](docs/images/buddy_rear.png) | ![Buddy in RViz with the roof lifted, rear door open and battery sliding out](docs/images/buddy_open.png) |
 
-The curved walls are still made of flat panels. Smooth meshes come next.
+The curved walls are made of flat panels. Smooth meshes are postponed until the design has settled.
 
-## v1 design so far
+## URDF v1 design
 
 | Part | Value |
 |---|---|
 | Body | Round, 360 mm across, 100 mm tall, 20 mm off the floor |
-| Weight | About 4.1 kg empty (estimate), 6.1 kg fully loaded |
+| Weight | About 4.2 kg empty (estimate), 6.2 kg fully loaded |
 | Drive | Two 80 × 30 mm wheels, 290 mm apart, on a centred axle |
 | Limits | 0.5 m/s, 0.5 m/s², 0.5 Nm per wheel; flat floors only in v1 |
 | Casters | Three 25 mm balls: two in front, one at the rear |
@@ -23,6 +23,7 @@ The curved walls are still made of flat panels. Smooth meshes come next.
 | Lidar | RPLIDAR A1, centred under the deck, scanning at 141 mm |
 | Inside | Central bay: battery below; Raspberry Pi, ESP32, 9-axis IMU and motor driver above |
 | Access | Rear door for the battery; the roof lifts off with the lidar, fan and deck |
+| Controls | Rear panel with power button, stop button and status LEDs, all labelled (placeholders) |
 | Cooling | A filtered fan in the roof blows in; air leaves through a duct at the front |
 
 All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions.xacro), and all weights in [`masses.xacro`](src/buddy_description/urdf/masses.xacro).

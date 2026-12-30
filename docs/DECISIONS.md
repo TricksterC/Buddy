@@ -11,9 +11,9 @@
 9. **Command sources publish continuously (≥ 10 Hz), not on change.** Required by decision 7; a one-shot command would be cut off after the timeout.
 10. **The repo is the colcon workspace:** packages in `src/`, with `build/`, `install/` and `log/` git-ignored.
 
-## v1: the URDF model
+## URDF v1
 
-These cover v1 only. Later versions may change them. Weights, friction and tipping are calculated or typical values until they are tested in Gazebo.
+These cover v1 of the URDF model only. The software will have its own versions. Later versions may change them. Weights, friction and tipping are calculated or typical values until they are tested in Gazebo.
 
 ### Body and drive
 
@@ -49,4 +49,12 @@ These cover v1 only. Later versions may change them. Weights, friction and tippi
 28. **Collision shapes are simple solids; looks are separate.** Simple shapes are faster and more stable to simulate.
 29. **Friction: 0.75 for wheels, 0.1 for casters, 0.4 for the rest.** The wheel value is about the average of tile, wood and low carpet.
 30. **Technical style in dark grey, black and orange (scheme B).** Schemes A and C remain available.
-31. **Work happens on `main`, and versions are git tags.** `v0.1` is the skeleton and `v0.2` the physics.
+31. **Work happens on `main`, and versions are git tags.** `v0.1` is the URDF skeleton and `v0.2` its physics. From the finished model on, tags name the part they version, such as `urdf-v1.0`.
+32. **Meshes are postponed.** In Gazebo they only improve looks. They become worthwhile once the design has settled or Buddy is 3D printed.
+
+### Controls
+
+33. **Control panel at the rear, above the battery door.** Power button, status LEDs and stop button are together, with room for switches and wiring behind them. All are placeholders for now.
+34. **Stop button is a small, flush, red push button.** It suits the panel, and being flush makes it hard to press by accident. A mushroom button was tried and rejected as too big and out of place. The deck was rejected too: cargo could press it and its switch would block the lidar. It should stay pressed until released, cut motor power through the wiring rather than software, and leave the Pi on.
+35. **Power button is momentary.** A press asks the Pi to shut down cleanly, because a sudden power cut can corrupt its memory card.
+36. **Light ring for overall state; labelled battery, Wi-Fi and fault LEDs for detail.** The LEDs share one colour and are simply on or off, so the label carries the meaning. BATT on = charge is fine, WIFI on = connected, FAULT on = something is wrong.
