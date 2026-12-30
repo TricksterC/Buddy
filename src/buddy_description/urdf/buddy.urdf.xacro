@@ -3,9 +3,13 @@
 
   <xacro:include filename="dimensions.xacro"/>
 
-  <!-- Placeholder colour until phase C -->
+  <!-- Placeholder colours until phase C. The body is see-through because it
+       has no wheel wells yet and would hide the wheels. -->
   <material name="body_white">
-    <color rgba="0.92 0.92 0.90 1.0"/>
+    <color rgba="0.92 0.92 0.90 0.5"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.15 0.15 0.15 1.0"/>
   </material>
 
   <!-- On the floor, directly below the robot's centre -->
@@ -27,5 +31,29 @@
     <child link="base_link"/>
     <origin xyz="0 0 ${ground_clearance}"/>
   </joint>
+
+  <!-- side: 1 = left (+y), -1 = right (-y).
+       Both axes point along +y, so positive rotation rolls the robot forward. -->
+  <xacro:macro name="drive_wheel" params="name side">
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin rpy="${pi / 2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_diameter / 2}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_dark"/>
+      </visual>
+    </link>
+
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="0 ${side * wheel_separation / 2} ${wheel_diameter / 2 - ground_clearance}"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:drive_wheel name="left" side="1"/>
+  <xacro:drive_wheel name="right" side="-1"/>
 
 </robot>
