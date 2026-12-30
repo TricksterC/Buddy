@@ -68,4 +68,10 @@
   <xacro:property name="esp32_height" value="0.013"/>
   <xacro:property name="board_spacing" value="0.005"/>  <!-- between the IMU and the ESP32 -->
 
+  <!-- B1: 37 mm drive motors. The output shaft is off-centre, so the motor is
+       turned to sit above the axle and clear the body floor. -->
+  <xacro:property name="motor_diameter" value="0.037"/>
+  <xacro:property name="motor_length" value="0.070"/>  <!-- with gearbox and encoder -->
+  <xacro:property name="motor_shaft_offset" value="0.007"/>
+
 </robot>

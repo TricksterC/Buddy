@@ -7,6 +7,8 @@
   <xacro:property name="service_view" value="$(arg service_view)"/>
 
   <xacro:include filename="dimensions.xacro"/>
+  <xacro:include filename="masses.xacro"/>
+  <xacro:include filename="inertia.xacro"/>
 
   <!-- Placeholder colours until phase C. The body is see-through because it
        has no wheel wells yet and would hide the wheels. -->
@@ -30,6 +32,9 @@
   </material>
   <material name="esp32_purple">
     <color rgba="0.55 0.35 0.80 1.0"/>
+  </material>
+  <material name="motor_silver">
+    <color rgba="0.60 0.60 0.62 1.0"/>
   </material>
   <material name="wheel_dark">
     <color rgba="0.15 0.15 0.15 1.0"/>
@@ -98,6 +103,10 @@
   <!-- Body floor and outer shell. The roof is a separate part.
        Origin: centre of the body's underside. x forward, y left, z up. -->
   <link name="base_link">
+    <xacro:disc_and_tube_inertial
+      disc_mass="${floor_mass}" disc_radius="${body_diameter / 2}" disc_length="${body_wall}" disc_z="${body_wall / 2}"
+      tube_mass="${shell_mass}" tube_radius="${body_diameter / 2}" tube_inner="${body_diameter / 2 - body_wall}"
+      tube_length="${wall_height}" tube_z="${body_height / 2}"/>
     <visual>
       <origin xyz="0 0 ${body_wall / 2}"/>
       <geometry>
@@ -118,6 +127,7 @@
        Both axes point along +y, so positive rotation rolls the robot forward. -->
   <xacro:macro name="drive_wheel" params="name side">
     <link name="${name}_wheel_link">
+      <xacro:cylinder_inertial mass="${wheel_mass}" radius="${wheel_diameter / 2}" length="${wheel_width}" rpy="${pi / 2} 0 0"/>
       <visual>
         <origin rpy="${pi / 2} 0 0"/>
         <geometry>
@@ -133,6 +143,24 @@
       <origin xyz="0 ${side * wheel_separation / 2} ${wheel_diameter / 2 - ground_clearance}"/>
       <axis xyz="0 1 0"/>
     </joint>
+
+    <!-- Origin: centre of the motor. It reaches inwards from the wheel. -->
+    <link name="${name}_motor_link">
+      <xacro:cylinder_inertial mass="${motor_mass}" radius="${motor_diameter / 2}" length="${motor_length}" rpy="${pi / 2} 0 0"/>
+      <visual>
+        <origin rpy="${pi / 2} 0 0"/>
+        <geometry>
+          <cylinder radius="${motor_diameter / 2}" length="${motor_length}"/>
+        </geometry>
+        <material name="motor_silver"/>
+      </visual>
+    </link>
+
+    <joint name="${name}_motor_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_motor_link"/>
+      <origin xyz="0 ${side * (wheel_separation - wheel_width - motor_length) / 2} ${wheel_diameter / 2 - ground_clearance + motor_shaft_offset}"/>
+    </joint>
   </xacro:macro>
 
   <xacro:drive_wheel name="left" side="1"/>
@@ -145,6 +173,7 @@
     <xacro:property name="ball_z" value="${caster_gap + caster_ball_diameter / 2 - ground_clearance}"/>
 
     <link name="${name}_caster_link">
+      <xacro:cylinder_inertial mass="${caster_mass}" radius="${caster_housing_diameter / 2}" length="${caster_housing_height}"/>
       <visual>
         <geometry>
           <sphere radius="${caster_ball_diameter / 2}"/>
@@ -183,6 +212,11 @@
 
   <!-- Origin: centre of the deck's top surface, where cargo sits. -->
   <link name="deck_link">
+    <!-- The four posts are treated as a ring. -->
+    <xacro:disc_and_tube_inertial
+      disc_mass="${deck_mass}" disc_radius="${deck_diameter / 2}" disc_length="${deck_thickness}" disc_z="${-deck_thickness / 2}"
+      tube_mass="${posts_mass}" tube_radius="${post_radius}" tube_inner="${post_radius}"
+      tube_length="${deck_gap}" tube_z="${-deck_thickness - deck_gap / 2}"/>
     <visual>
       <origin xyz="0 0 ${-deck_thickness / 2}"/>
       <geometry>
@@ -205,6 +239,8 @@
   <!-- Wall of the electronics bay, open at the rear for the battery.
        Origin: same as base_link. -->
   <link name="electronics_bay_link">
+    <xacro:cylinder_inertial mass="${bay_mass}" radius="${bay_diameter / 2}" inner="${bay_diameter / 2 - body_wall}"
+                             length="${wall_height}" xyz="0 0 ${body_height / 2}"/>
     <xacro:round_wall_with_opening radius="${bay_diameter / 2}" opening_panels="${bay_opening_panels}" material="bay_teal"/>
   </link>
 
@@ -216,6 +252,7 @@
   <!-- Removable roof. It carries the lidar and the deck, so all three lift off together.
        Origin: centre of the roof's top surface. -->
   <link name="roof_link">
+    <xacro:cylinder_inertial mass="${roof_mass}" radius="${body_diameter / 2}" length="${body_wall}" xyz="0 0 ${-body_wall / 2}"/>
     <visual>
       <origin xyz="0 0 ${-body_wall / 2}"/>
       <geometry>
@@ -232,7 +269,11 @@
   <xacro:property name="hinge_angle" value="${pi - door_panels * pi / wall_panels}"/>
   <xacro:property name="hinge_x" value="${body_diameter / 2 * cos(hinge_angle)}"/>
   <xacro:property name="hinge_y" value="${body_diameter / 2 * sin(hinge_angle)}"/>
+  <xacro:property name="door_half_angle" value="${door_panels * pi / wall_panels}"/>
+  <xacro:property name="door_centre_x" value="${-(body_diameter - body_wall) / 2 * sin(door_half_angle) / door_half_angle}"/>
   <link name="rear_door_link">
+    <xacro:box_inertial mass="${door_mass}" x="${body_wall}" y="${body_diameter * sin(door_half_angle)}" z="${opening_height}"
+                        xyz="${door_centre_x - hinge_x} ${-hinge_y} ${(door_bottom + door_top) / 2}"/>
     <xacro:round_wall radius="${body_diameter / 2}" bottom="${door_bottom}" top="${door_top}"
                       first="${(wall_panels - door_panels) // 2}" last="${(wall_panels + door_panels) // 2}"
                       material="door_orange" x="${-hinge_x}" y="${-hinge_y}"/>
@@ -244,6 +285,8 @@
   <!-- Battery on its tray, slides out through the rear door.
        Origin: centre of the battery's underside. -->
   <link name="battery_link">
+    <xacro:box_inertial mass="${battery_mass + battery_tray_mass}" x="${battery_length}" y="${battery_width}"
+                        z="${battery_height + battery_tray_thickness}" xyz="0 0 ${(battery_height - battery_tray_thickness) / 2}"/>
     <visual>
       <origin xyz="0 0 ${battery_height / 2}"/>
       <geometry>
@@ -266,6 +309,9 @@
   <!-- Tray for the Pi, ESP32 and motor driver, reached by lifting the roof.
        Origin: centre of the tray's top surface. -->
   <link name="board_tray_link">
+    <!-- Tray plus the electronics not yet placed, as a 20 mm layer on top of it. -->
+    <xacro:cylinder_inertial mass="${board_tray_mass + other_electronics_mass}" radius="${board_tray_diameter / 2}"
+                             length="0.020" xyz="0 0 0.010"/>
     <visual>
       <origin xyz="0 0 ${-board_tray_thickness / 2}"/>
       <geometry>
@@ -283,8 +329,9 @@
 
   <!-- A circuit board lying on the board tray.
        Origin: centre of the board, with x forward, y left, z up like the body. -->
-  <xacro:macro name="tray_board" params="name y length width height material">
+  <xacro:macro name="tray_board" params="name mass y length width height material">
     <link name="${name}_link">
+      <xacro:box_inertial mass="${mass}" x="${length}" y="${width}" z="${height}"/>
       <visual>
         <geometry>
           <box size="${length} ${width} ${height}"/>
@@ -301,8 +348,8 @@
   </xacro:macro>
 
   <!-- The IMU board must be mounted with its axes matching imu_link. -->
-  <xacro:tray_board name="imu" y="0" length="${imu_length}" width="${imu_width}" height="${imu_height}" material="imu_red"/>
-  <xacro:tray_board name="esp32" y="${-(imu_width / 2 + board_spacing + esp32_width / 2)}"
+  <xacro:tray_board name="imu" mass="${imu_mass}" y="0" length="${imu_length}" width="${imu_width}" height="${imu_height}" material="imu_red"/>
+  <xacro:tray_board name="esp32" mass="${esp32_mass}" y="${-(imu_width / 2 + board_spacing + esp32_width / 2)}"
                     length="${esp32_length}" width="${esp32_width}" height="${esp32_height}" material="esp32_purple"/>
 
   <!-- One upright cylinder of the lidar; bottom and top are datasheet heights. -->
@@ -319,6 +366,10 @@
   <!-- Origin: where the scan plane meets the head's spin axis.
        The motor points backwards and is sunk into the body. -->
   <link name="lidar_link">
+    <!-- As one box around the head and motor -->
+    <xacro:box_inertial mass="${lidar_mass}" x="${(lidar_head_diameter + lidar_motor_diameter) / 2 + lidar_motor_offset}"
+                        y="${lidar_head_diameter}" z="${lidar_top}"
+                        xyz="${((lidar_head_diameter - lidar_motor_diameter) / 2 - lidar_motor_offset) / 2} 0 ${lidar_top / 2 - lidar_scan_height}"/>
     <!-- Spinning head, and the narrower spindle under it -->
     <xacro:lidar_cylinder x="0" diameter="${lidar_head_diameter}" bottom="${lidar_head_bottom}" top="${lidar_top}"/>
     <xacro:lidar_cylinder x="0" diameter="0.050" bottom="${lidar_plate_top}" top="${lidar_head_bottom}"/>

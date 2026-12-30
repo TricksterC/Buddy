@@ -15,6 +15,7 @@ Colours and see-through walls are placeholders until the appearance phase.
 | Part | Value |
 |---|---|
 | Body | Round, 360 mm across, 100 mm tall, 20 mm off the floor |
+| Weight | About 4.0 kg empty (estimate), 6.0 kg fully loaded |
 | Drive | Two 80 × 30 mm wheels, 290 mm apart, on a centred axle |
 | Casters | Three 25 mm balls: two in front, one at the rear |
 | Deck | 360 mm across, 173 mm above the floor, on four posts |
@@ -22,7 +23,7 @@ Colours and see-through walls are placeholders until the appearance phase.
 | Inside | Central bay: battery below, 9-axis IMU and ESP32 above |
 | Access | Rear door for the battery; the roof lifts off with the lidar and deck |
 
-All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions.xacro).
+All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions.xacro), and all weights in [`masses.xacro`](src/buddy_description/urdf/masses.xacro).
 
 ## Packages
 

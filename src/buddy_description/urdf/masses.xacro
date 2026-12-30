@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- Every mass lives here. Units: kg, kg/m^3.
+     Printed and wooden parts are density x volume, so they follow dimensions.xacro. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Materials. Printed parts get 7 % extra for joint overlaps, inserts and screws,
+       because the body is printed in sections. -->
+  <xacro:property name="printed_density" value="${1240 * 1.07}"/>
+  <xacro:property name="plywood_density" value="650"/>
+  <xacro:property name="aluminium_density" value="2700"/>
+
+  <xacro:property name="wall_height" value="${body_height - 2 * body_wall}"/>
+  <xacro:property name="disc_area" value="${pi * (body_diameter / 2)**2}"/>
+  <xacro:property name="opening_height" value="${door_top - door_bottom}"/>
+
+  <xacro:property name="door_mass" value="${printed_density * body_wall * opening_height * pi * (body_diameter - body_wall) * door_panels / wall_panels}"/>
+  <xacro:property name="floor_mass" value="${printed_density * disc_area * body_wall}"/>
+  <xacro:property name="shell_mass" value="${printed_density * body_wall * wall_height * pi * (body_diameter - body_wall) - door_mass}"/>
+  <xacro:property name="roof_mass" value="${printed_density * disc_area * body_wall}"/>
+  <xacro:property name="bay_mass" value="${printed_density * body_wall * pi * (bay_diameter - body_wall) * (wall_height - opening_height * bay_opening_panels / wall_panels)}"/>
+  <xacro:property name="board_tray_mass" value="${printed_density * pi * (board_tray_diameter / 2)**2 * board_tray_thickness}"/>
+  <xacro:property name="battery_tray_mass" value="${printed_density * (battery_length + 0.010) * (battery_width + 0.010) * battery_tray_thickness}"/>
+  <xacro:property name="deck_mass" value="${plywood_density * pi * (deck_diameter / 2)**2 * deck_thickness}"/>
+  <xacro:property name="posts_mass" value="${aluminium_density * 4 * pi * (post_diameter / 2)**2 * deck_gap}"/>
+
+  <!-- Bought parts: typical values, to be replaced by weighed ones -->
+  <xacro:property name="battery_mass" value="0.500"/>  <!-- 3-cell lithium, 11.1 V, 5 Ah -->
+  <xacro:property name="motor_mass" value="0.200"/>  <!-- 37 mm geared motor with encoder, each -->
+  <xacro:property name="wheel_mass" value="0.100"/>  <!-- each -->
+  <xacro:property name="caster_mass" value="0.095"/>  <!-- steel ball and housing, each -->
+  <xacro:property name="lidar_mass" value="0.170"/>  <!-- datasheet -->
+  <xacro:property name="esp32_mass" value="0.010"/>
+  <xacro:property name="imu_mass" value="0.003"/>
+  <!-- Raspberry Pi with cooler, motor driver, power converter, wiring.
+       Spread over the board tray until they are placed in step B2. -->
+  <xacro:property name="other_electronics_mass" value="0.300"/>
+
+</robot>

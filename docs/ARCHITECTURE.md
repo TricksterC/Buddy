@@ -9,6 +9,8 @@ base_footprint
 └── base_link
     ├── left_wheel_link          turns
     ├── right_wheel_link         turns
+    ├── left_motor_link
+    ├── right_motor_link
     ├── front_left_caster_link
     ├── front_right_caster_link
     ├── rear_caster_link
@@ -30,6 +32,7 @@ Positions in millimetres from `base_footprint`:
 | `base_footprint` | 0 | 0 | 0 | On the floor, below the robot's centre |
 | `base_link` | 0 | 0 | 20 | Centre of the body's underside |
 | `left_wheel_link`, `right_wheel_link` | 0 | ±145 | 40 | Centre of the wheel |
+| `left_motor_link`, `right_motor_link` | 0 | ±95 | 47 | Centre of the motor |
 | `front_left_caster_link`, `front_right_caster_link` | 121 | ±70 | 13.5 | Centre of the ball |
 | `rear_caster_link` | -140 | 0 | 13.5 | Centre of the ball |
 | `electronics_bay_link` | 0 | 0 | 20 | Same as `base_link` |
@@ -42,6 +45,6 @@ Positions in millimetres from `base_footprint`:
 | `deck_link` | 0 | 0 | 173 | Centre of the deck's top, where cargo sits |
 | `lidar_link` | 0 | 0 | 141 | Where the scan plane meets the spin axis |
 
-The sizes behind these numbers are in [`dimensions.xacro`](../src/buddy_description/urdf/dimensions.xacro). Update this table when they change.
+The sizes behind these numbers are in [`dimensions.xacro`](../src/buddy_description/urdf/dimensions.xacro), and the weights in [`masses.xacro`](../src/buddy_description/urdf/masses.xacro). Update this table when they change.
 
 `odom` and `map` are not in the URDF. They will come from the drive and mapping software.

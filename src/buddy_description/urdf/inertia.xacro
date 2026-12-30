@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- Inertia of simple solid shapes, about their own centre. Cylinders stand along z. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="inertial" params="mass ixx iyy izz xyz:='0 0 0' rpy:='0 0 0'">
+    <inertial>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" iyy="${iyy}" izz="${izz}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="box_inertial" params="mass x y z xyz:='0 0 0'">
+    <xacro:inertial mass="${mass}" xyz="${xyz}"
+                    ixx="${mass * (y**2 + z**2) / 12}" iyy="${mass * (x**2 + z**2) / 12}" izz="${mass * (x**2 + y**2) / 12}"/>
+  </xacro:macro>
+
+  <!-- inner: inner radius, 0 for a solid cylinder -->
+  <xacro:macro name="cylinder_inertial" params="mass radius length inner:=0 xyz:='0 0 0' rpy:='0 0 0'">
+    <xacro:property name="side" value="${mass * (3 * (radius**2 + inner**2) + length**2) / 12}"/>
+    <xacro:inertial mass="${mass}" xyz="${xyz}" rpy="${rpy}"
+                    ixx="${side}" iyy="${side}" izz="${mass * (radius**2 + inner**2) / 2}"/>
+  </xacro:macro>
+
+  <!-- A solid disc and a tube on the same z axis, as one rigid part. z values are their centres. -->
+  <xacro:macro name="disc_and_tube_inertial"
+               params="disc_mass disc_radius disc_length disc_z tube_mass tube_radius tube_inner tube_length tube_z">
+    <xacro:property name="total" value="${disc_mass + tube_mass}"/>
+    <xacro:property name="zc" value="${(disc_mass * disc_z + tube_mass * tube_z) / total}"/>
+    <xacro:property name="side" value="${disc_mass * ((3 * disc_radius**2 + disc_length**2) / 12 + (disc_z - zc)**2)
+                                       + tube_mass * ((3 * (tube_radius**2 + tube_inner**2) + tube_length**2) / 12 + (tube_z - zc)**2)}"/>
+    <xacro:inertial mass="${total}" xyz="0 0 ${zc}" ixx="${side}" iyy="${side}"
+                    izz="${disc_mass * disc_radius**2 / 2 + tube_mass * (tube_radius**2 + tube_inner**2) / 2}"/>
+  </xacro:macro>
+
+</robot>
