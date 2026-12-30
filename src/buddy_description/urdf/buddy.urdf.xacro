@@ -33,6 +33,12 @@
   <material name="esp32_purple">
     <color rgba="0.55 0.35 0.80 1.0"/>
   </material>
+  <material name="pi_yellow">
+    <color rgba="0.95 0.80 0.20 1.0"/>
+  </material>
+  <material name="power_orange">
+    <color rgba="0.90 0.45 0.10 1.0"/>
+  </material>
   <material name="motor_silver">
     <color rgba="0.60 0.60 0.62 1.0"/>
   </material>
@@ -309,8 +315,8 @@
   <!-- Tray for the Pi, ESP32 and motor driver, reached by lifting the roof.
        Origin: centre of the tray's top surface. -->
   <link name="board_tray_link">
-    <!-- Tray plus the electronics not yet placed, as a 20 mm layer on top of it. -->
-    <xacro:cylinder_inertial mass="${board_tray_mass + other_electronics_mass}" radius="${board_tray_diameter / 2}"
+    <!-- Tray plus wiring, as a 20 mm layer on top of it. -->
+    <xacro:cylinder_inertial mass="${board_tray_mass + wiring_mass}" radius="${board_tray_diameter / 2}"
                              length="0.020" xyz="0 0 0.010"/>
     <visual>
       <origin xyz="0 0 ${-board_tray_thickness / 2}"/>
@@ -329,7 +335,7 @@
 
   <!-- A circuit board lying on the board tray.
        Origin: centre of the board, with x forward, y left, z up like the body. -->
-  <xacro:macro name="tray_board" params="name mass y length width height material">
+  <xacro:macro name="tray_board" params="name mass x:=0 y length width height material">
     <link name="${name}_link">
       <xacro:box_inertial mass="${mass}" x="${length}" y="${width}" z="${height}"/>
       <visual>
@@ -343,7 +349,7 @@
     <joint name="${name}_joint" type="fixed">
       <parent link="board_tray_link"/>
       <child link="${name}_link"/>
-      <origin xyz="0 ${y} ${height / 2}"/>
+      <origin xyz="${x} ${y} ${height / 2}"/>
     </joint>
   </xacro:macro>
 
@@ -351,6 +357,12 @@
   <xacro:tray_board name="imu" mass="${imu_mass}" y="0" length="${imu_length}" width="${imu_width}" height="${imu_height}" material="imu_red"/>
   <xacro:tray_board name="esp32" mass="${esp32_mass}" y="${-(imu_width / 2 + board_spacing + esp32_width / 2)}"
                     length="${esp32_length}" width="${esp32_width}" height="${esp32_height}" material="esp32_purple"/>
+  <xacro:tray_board name="raspberry_pi" mass="${pi_mass}" y="${pi_y}"
+                    length="${pi_length}" width="${pi_width}" height="${pi_height}" material="pi_yellow"/>
+  <xacro:tray_board name="motor_driver" mass="${motor_driver_mass}" x="${motor_driver_x}" y="${motor_driver_y}"
+                    length="${motor_driver_length}" width="${motor_driver_width}" height="${motor_driver_height}" material="power_orange"/>
+  <xacro:tray_board name="converter" mass="${converter_mass}" x="${converter_x}" y="${converter_y}"
+                    length="${converter_length}" width="${converter_width}" height="${converter_height}" material="power_orange"/>
 
   <!-- One upright cylinder of the lidar; bottom and top are datasheet heights. -->
   <xacro:macro name="lidar_cylinder" params="x diameter bottom top">

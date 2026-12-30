@@ -31,8 +31,9 @@
   <xacro:property name="lidar_mass" value="0.170"/>  <!-- datasheet -->
   <xacro:property name="esp32_mass" value="0.010"/>
   <xacro:property name="imu_mass" value="0.003"/>
-  <!-- Raspberry Pi with cooler, motor driver, power converter, wiring.
-       Spread over the board tray until they are placed in step B2. -->
-  <xacro:property name="other_electronics_mass" value="0.300"/>
+  <xacro:property name="pi_mass" value="0.100"/>  <!-- Raspberry Pi with cooler -->
+  <xacro:property name="motor_driver_mass" value="0.050"/>
+  <xacro:property name="converter_mass" value="0.050"/>
+  <xacro:property name="wiring_mass" value="0.100"/>  <!-- spread over the board tray -->
 
 </robot>

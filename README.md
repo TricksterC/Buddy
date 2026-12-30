@@ -20,7 +20,7 @@ Colours and see-through walls are placeholders until the appearance phase.
 | Casters | Three 25 mm balls: two in front, one at the rear |
 | Deck | 360 mm across, 173 mm above the floor, on four posts |
 | Lidar | RPLIDAR A1, centred under the deck, scanning at 141 mm |
-| Inside | Central bay: battery below, 9-axis IMU and ESP32 above |
+| Inside | Central bay: battery below; Raspberry Pi, ESP32, 9-axis IMU and motor driver above |
 | Access | Rear door for the battery; the roof lifts off with the lidar and deck |
 
 All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions.xacro), and all weights in [`masses.xacro`](src/buddy_description/urdf/masses.xacro).

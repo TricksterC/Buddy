@@ -74,4 +74,21 @@
   <xacro:property name="motor_length" value="0.070"/>  <!-- with gearbox and encoder -->
   <xacro:property name="motor_shaft_offset" value="0.007"/>
 
+  <!-- B2: remaining electronics. x and y are board centres on the board tray.
+       Placeholder sizes, except the Pi's 85 x 56 mm outline. -->
+  <xacro:property name="pi_length" value="0.085"/>
+  <xacro:property name="pi_width" value="0.056"/>
+  <xacro:property name="pi_height" value="0.020"/>  <!-- with cooler -->
+  <xacro:property name="pi_y" value="0.048"/>  <!-- far enough left to clear the lidar motor -->
+  <xacro:property name="motor_driver_length" value="0.045"/>
+  <xacro:property name="motor_driver_width" value="0.050"/>
+  <xacro:property name="motor_driver_height" value="0.025"/>
+  <xacro:property name="motor_driver_x" value="0.070"/>
+  <xacro:property name="motor_driver_y" value="0.010"/>
+  <xacro:property name="converter_length" value="0.040"/>
+  <xacro:property name="converter_width" value="0.025"/>
+  <xacro:property name="converter_height" value="0.015"/>
+  <xacro:property name="converter_x" value="0.0675"/>
+  <xacro:property name="converter_y" value="-0.0325"/>
+
 </robot>

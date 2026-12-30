@@ -19,7 +19,10 @@ base_footprint
     ├── rear_door_link           opens in the service view
     ├── board_tray_link
     │   ├── imu_link
-    │   └── esp32_link
+    │   ├── esp32_link
+    │   ├── raspberry_pi_link
+    │   ├── motor_driver_link
+    │   └── converter_link
     └── roof_link                lifts off in the service view
         ├── deck_link
         └── lidar_link
@@ -41,6 +44,9 @@ Positions in millimetres from `base_footprint`:
 | `board_tray_link` | 0 | 0 | 80 | Centre of the tray's top |
 | `imu_link` | 0 | 0 | 82 | Centre of the IMU, on the spin axis |
 | `esp32_link` | 0 | -29 | 86.5 | Centre of the board |
+| `raspberry_pi_link` | 0 | 48 | 90 | Centre of the board |
+| `motor_driver_link` | 70 | 10 | 92.5 | Centre of the board |
+| `converter_link` | 67.5 | -32.5 | 87.5 | Centre of the board |
 | `roof_link` | 0 | 0 | 120 | Centre of the roof's top |
 | `deck_link` | 0 | 0 | 173 | Centre of the deck's top, where cargo sits |
 | `lidar_link` | 0 | 0 | 141 | Where the scan plane meets the spin axis |
