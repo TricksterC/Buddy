@@ -121,6 +121,14 @@
       <material name="body_white"/>
     </visual>
     <xacro:round_wall_with_opening radius="${body_diameter / 2}" opening_panels="${door_panels}" material="body_white"/>
+    <!-- One solid cylinder, roof included. Everything inside the body has no
+         collision shape of its own, because nothing outside can reach it. -->
+    <collision>
+      <origin xyz="0 0 ${body_height / 2}"/>
+      <geometry>
+        <cylinder radius="${body_diameter / 2}" length="${body_height}"/>
+      </geometry>
+    </collision>
   </link>
 
   <joint name="base_footprint_joint" type="fixed">
@@ -141,6 +149,12 @@
         </geometry>
         <material name="wheel_dark"/>
       </visual>
+      <collision>
+        <origin rpy="${pi / 2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_diameter / 2}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
     </link>
 
     <joint name="${name}_wheel_joint" type="continuous">
@@ -193,6 +207,17 @@
         </geometry>
         <material name="caster_housing_grey"/>
       </visual>
+      <collision name="${name}_caster_ball">
+        <geometry>
+          <sphere radius="${caster_ball_diameter / 2}"/>
+        </geometry>
+      </collision>
+      <collision name="${name}_caster_housing">
+        <origin xyz="0 0 ${caster_housing_height / 2 - caster_housing_drop - ball_z}"/>
+        <geometry>
+          <cylinder radius="${caster_housing_diameter / 2}" length="${caster_housing_height}"/>
+        </geometry>
+      </collision>
     </link>
 
     <joint name="${name}_caster_joint" type="fixed">
@@ -214,6 +239,12 @@
       </geometry>
       <material name="deck_grey"/>
     </visual>
+    <collision>
+      <origin xyz="${post_radius * cos(angle)} ${post_radius * sin(angle)} ${-deck_thickness - deck_gap / 2}"/>
+      <geometry>
+        <cylinder radius="${post_diameter / 2}" length="${deck_gap}"/>
+      </geometry>
+    </collision>
   </xacro:macro>
 
   <!-- Origin: centre of the deck's top surface, where cargo sits. -->
@@ -230,6 +261,12 @@
       </geometry>
       <material name="deck_grey"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 ${-deck_thickness / 2}"/>
+      <geometry>
+        <cylinder radius="${deck_diameter / 2}" length="${deck_thickness}"/>
+      </geometry>
+    </collision>
     <xacro:deck_post angle="${radians(45)}"/>
     <xacro:deck_post angle="${radians(135)}"/>
     <xacro:deck_post angle="${radians(-135)}"/>
@@ -396,6 +433,19 @@
     </visual>
     <!-- Motor -->
     <xacro:lidar_cylinder x="${-lidar_motor_offset}" diameter="${lidar_motor_diameter}" bottom="0" top="${lidar_plate_top}"/>
+    <!-- Only the part above the roof: the head, and the end of the plate over the motor -->
+    <collision name="lidar_head">
+      <origin xyz="0 0 ${(lidar_plate_bottom + lidar_top) / 2 - lidar_scan_height}"/>
+      <geometry>
+        <cylinder radius="${lidar_head_diameter / 2}" length="${lidar_top - lidar_plate_bottom}"/>
+      </geometry>
+    </collision>
+    <collision name="lidar_plate">
+      <origin xyz="${-lidar_motor_offset} 0 ${(lidar_plate_bottom + lidar_plate_top) / 2 - lidar_scan_height}"/>
+      <geometry>
+        <cylinder radius="${lidar_motor_diameter / 2}" length="${lidar_plate_top - lidar_plate_bottom}"/>
+      </geometry>
+    </collision>
   </link>
 
   <joint name="lidar_joint" type="fixed">
