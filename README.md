@@ -2,7 +2,7 @@
 
 An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck that carries 1–2 kg. Built on ROS 2 Jazzy.
 
-**Status:** v1 of the URDF model is complete. Gazebo simulation and the ROS 2 software come next, with their own versions.
+**Status:** v1 of the URDF model is complete. The Gazebo simulation has started: Buddy stands in an empty world, and driving comes next. The simulation and ROS 2 software have their own versions.
 
 | Front | Rear | Opened for service |
 |---|---|---|
@@ -31,6 +31,7 @@ All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions
 ## Packages
 
 - `buddy_description`: the robot model and an RViz viewer
+- `buddy_gazebo`: the simulated world, and a launch file that puts Buddy in it
 - `buddy_safety`: `cmd_vel_watchdog`, which stops the robot when commands stop arriving
 
 ## View the model
@@ -46,6 +47,16 @@ Options for the last command:
 
 - `service_view:=true` adds sliders that open the door, lift the roof and slide out the battery.
 - `colors:=A`, `B` or `C` changes the colour scheme. `B` is the default.
+
+## Run the simulation
+
+After building as above:
+
+```bash
+ros2 launch buddy_gazebo sim.launch.py
+```
+
+Add `gui:=false` to run without a window.
 
 ## More
 

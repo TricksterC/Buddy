@@ -58,3 +58,10 @@ These cover v1 of the URDF model only. The software will have its own versions. 
 34. **Stop button is a small, flush, red push button.** It suits the panel, and being flush makes it hard to press by accident. A mushroom button was tried and rejected as too big and out of place. The deck was rejected too: cargo could press it and its switch would block the lidar. It should stay pressed until released, cut motor power through the wiring rather than software, and leave the Pi on.
 35. **Power button is momentary.** A press asks the Pi to shut down cleanly, because a sudden power cut can corrupt its memory card.
 36. **Light ring for overall state; labelled battery, Wi-Fi and fault LEDs for detail.** The LEDs share one colour and are simply on or off, so the label carries the meaning. BATT on = charge is fine, WIFI on = connected, FAULT on = something is wrong.
+
+## Simulation v0
+
+37. **The simulation is its own package, `buddy_gazebo`.** The same robot model can then serve RViz, Gazebo and the real robot.
+38. **The simulated floor is given high friction (1.0).** Buddy's own values are meant to decide the grip. To be confirmed once it drives.
+
+Measured so far, standing on a flat floor for 18 simulated seconds: no sliding, shaking or sinking. Buddy leans 0.47° forward onto its front casters, as expected from the 1 mm caster gap (decision 14).

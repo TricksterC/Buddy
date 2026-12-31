@@ -20,13 +20,14 @@
   <material name="led_off"><color rgba="0.22 0.22 0.23 1"/></material>
   <material name="label_white"><color rgba="0.90 0.90 0.90 1"/></material>
 
-  <!-- Makes a link look lit in Gazebo. RViz ignores this. -->
+  <!-- Makes a link look lit in Gazebo. RViz ignores this.
+       Ambient and diffuse are black, because Gazebo adds them to the glow and shifts its colour. -->
   <xacro:macro name="glow" params="link rgba">
     <gazebo reference="${link}">
       <visual>
         <material>
-          <ambient>${rgba}</ambient>
-          <diffuse>${rgba}</diffuse>
+          <ambient>0 0 0 1</ambient>
+          <diffuse>0 0 0 1</diffuse>
           <emissive>${rgba}</emissive>
         </material>
       </visual>

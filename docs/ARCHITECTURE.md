@@ -2,6 +2,16 @@
 
 This describes **v1 of the URDF model**. The reasons behind it are in [DECISIONS.md](DECISIONS.md).
 
+## Packages
+
+| Package | Contains |
+|---|---|
+| `buddy_description` | The robot model. It knows nothing about worlds or launching a simulator |
+| `buddy_gazebo` | Worlds, and the launch file that starts Gazebo and adds Buddy |
+| `buddy_safety` | The `cmd_vel` watchdog. Not connected to the simulation yet |
+
+`sim.launch.py` starts Gazebo, publishes the model, spawns it, and passes Gazebo's clock to ROS, so that every node uses simulated time.
+
 ## Layout
 
 From top to bottom:
