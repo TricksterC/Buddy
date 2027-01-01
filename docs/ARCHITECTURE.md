@@ -8,12 +8,10 @@ This describes **v1 of the URDF model**. The reasons behind it are in [DECISIONS
 |---|---|
 | `buddy_description` | The robot model. It knows nothing about worlds or launching a simulator |
 | `buddy_gazebo` | Worlds, and the launch file that starts Gazebo and adds Buddy |
-| `buddy_bringup` | Launch files and settings shared by the simulated and real robot. So far: the drive controller's settings, and PS4 driving |
+| `buddy_bringup` | Launch files and settings shared by the simulated and real robot. So far: the drive controller's settings |
 | `buddy_safety` | The `cmd_vel` watchdog. Not connected to the simulation yet |
 
 `sim.launch.py` starts Gazebo, publishes the model, spawns it, and passes Gazebo's clock to ROS, so that every node uses simulated time. It also starts two controllers: `diff_drive_controller`, which turns velocity commands into wheel speeds and wheel positions into odometry, and `joint_state_broadcaster`, which reports the wheel positions.
-
-PS4 commands are published on `/cmd_vel`. They don't reach the drive controller yet, because the watchdog between them isn't connected.
 
 ## Layout
 
