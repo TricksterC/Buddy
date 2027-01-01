@@ -64,4 +64,25 @@ These cover v1 of the URDF model only. The software will have its own versions. 
 37. **The simulation is its own package, `buddy_gazebo`.** The same robot model can then serve RViz, Gazebo and the real robot.
 38. **The simulated floor is given high friction (1.0).** Buddy's own values are meant to decide the grip. To be confirmed once it drives.
 
+41. **PS4 driving uses the standard `joy` and `teleop_twist_joy` packages.** They need only a settings file, so writing a node would add nothing. `game_controller_node` is used instead of `joy_node`, because its button numbers are the same over USB and Bluetooth.
+42. **Buddy drives only while L1 is held.** A dropped controller then stops it. Speeds are capped at 0.35 m/s and 1.0 rad/s, so that the outer wheel stays within 0.5 m/s when doing both.
+43. **Commands use `TwistStamped`.** The Jazzy drive controller accepts nothing else. The watchdog still uses `Twist` and must be changed.
+44. **`buddy_bringup` holds the launch files and settings shared by the simulated and real robot.**
+45. **The wheels are driven through `ros2_control` and `diff_drive_controller`, not Gazebo's own drive plugin.** The same controller can then run the real robot, with only the hardware plugin changed.
+
 Measured so far, standing on a flat floor for 18 simulated seconds: no sliding, shaking or sinking. Buddy leans 0.47° forward onto its front casters, as expected from the 1 mm caster gap (decision 14).
+
+Measured while driving forward and back at 0.5 m/s, with no cargo:
+
+- Buddy rocks between 0.47° forward and 0.42° back. Speeding up forward, or stopping from reverse, tips it onto the rear caster; it drops forward again afterwards.
+- The model's centre of mass is 2 mm ahead of the axle and 78 mm up. By calculation, anything above about 0.26 m/s² tips it back, and the limit is 0.5 m/s².
+- With no caster gap the rocking disappears, but the simulated floor is perfectly flat. On a real floor, a rigid caster could then lift a drive wheel.
+
+**Open:** how to reduce the rocking. The gap is still 1 mm.
+
+## Project plan
+
+Set during simulation v0. These cover the whole project, not one part's version.
+
+39. **The goal is an indoor delivery robot.** Someone requests a delivery in a browser; Buddy drives to the pickup, waits to be loaded, delivers, and returns to its dock. Every run is logged and measured. It needs no new sensors, and it gives the navigation software a real job.
+40. **Build as much as possible in simulation, then finish with the real robot.** This extends decision 3 to the whole software stack. Starting motor tests on a bench early was considered and rejected. Instead, the wheel PID is tested against a motor model, and the C++ hardware interface against a fake ESP32 node. Risk: real-world problems appear late, so the interfaces must match the real robot's from the start, and simulated results are always labelled as simulated.

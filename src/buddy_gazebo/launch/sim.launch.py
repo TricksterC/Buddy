@@ -16,6 +16,8 @@ def generate_launch_description():
         [FindPackageShare('buddy_gazebo'), 'worlds',
          [LaunchConfiguration('world'), '.sdf']])
     # -r: start running. -s: no window.
+    controllers = PathJoinSubstitution(
+        [FindPackageShare('buddy_bringup'), 'config', 'controllers.yaml'])
     flags = PythonExpression(
         ["'-r ' if '", LaunchConfiguration('gui'), "' == 'true' else '-r -s '"])
 
@@ -38,7 +40,7 @@ def generate_launch_description():
             executable='robot_state_publisher',
             parameters=[{
                 'robot_description': ParameterValue(
-                    Command(['xacro ', model]), value_type=str),
+                    Command(['xacro ', model, ' controllers_file:=', controllers]), value_type=str),
                 'use_sim_time': True,
             }],
         ),
@@ -53,4 +55,16 @@ def generate_launch_description():
             executable='parameter_bridge',
             arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
         ),
+        # Reports the wheel positions
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['joint_state_broadcaster'],
+        ),
+        Node(
+           package='controller_manager',
+           executable='spawner',
+           arguments=['diff_drive_controller']
+        ),
+        
     ])

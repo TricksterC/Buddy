@@ -2,7 +2,7 @@
 
 An indoor autonomous mobile robot: a round, vacuum-style base with a flat deck that carries 1–2 kg. Built on ROS 2 Jazzy.
 
-**Status:** v1 of the URDF model is complete. The Gazebo simulation has started: Buddy stands in an empty world, and driving comes next. The simulation and ROS 2 software have their own versions.
+**Status:** v1 of the URDF model is complete. The Gazebo simulation has started: Buddy can be driven from the keyboard in an empty world. PS4 controller driving comes next. The simulation and ROS 2 software have their own versions.
 
 | Front | Rear | Opened for service |
 |---|---|---|
@@ -32,6 +32,7 @@ All dimensions are in [`dimensions.xacro`](src/buddy_description/urdf/dimensions
 
 - `buddy_description`: the robot model and an RViz viewer
 - `buddy_gazebo`: the simulated world, and a launch file that puts Buddy in it
+- `buddy_bringup`: launch files and settings shared by the simulated and real robot, including the drive controller's settings
 - `buddy_safety`: `cmd_vel_watchdog`, which stops the robot when commands stop arriving
 
 ## View the model
@@ -57,6 +58,13 @@ ros2 launch buddy_gazebo sim.launch.py
 ```
 
 Add `gui:=false` to run without a window.
+
+To drive, run this in a second terminal and hold `i`, `j`, `l` or `,`:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true -p use_sim_time:=true -r cmd_vel:=/diff_drive_controller/cmd_vel
+```
 
 ## More
 

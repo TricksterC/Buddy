@@ -12,7 +12,7 @@
   <xacro:include filename="limits.xacro"/>
   <xacro:include filename="friction.xacro"/>
   <xacro:include filename="colors.xacro"/>
-
+  <xacro:include filename="ros2_control.xacro"/>
   <!-- Colours of the parts inside, and of the running gear -->
   <material name="battery_blue">
     <color rgba="0.15 0.35 0.75 1.0"/>
