@@ -4,7 +4,8 @@
 
   <xacro:property name="max_speed" value="0.5"/>
   <xacro:property name="wheel_max_torque" value="0.5"/>  <!-- each wheel -->
-  <!-- URDF has no acceleration limit. The drive controller will use this one. -->
-  <xacro:property name="max_acceleration" value="0.5"/>
+  <!-- URDF has no acceleration limit, so nothing reads this one. The drive controller's is in
+       buddy_bringup/config/controllers.yaml. Keep the two the same. -->
+  <xacro:property name="max_acceleration" value="0.2"/>
 
 </robot>

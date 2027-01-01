@@ -59,11 +59,17 @@ These cover v1 of the URDF model only. The software will have its own versions. 
 35. **Power button is momentary.** A press asks the Pi to shut down cleanly, because a sudden power cut can corrupt its memory card.
 36. **Light ring for overall state; labelled battery, Wi-Fi and fault LEDs for detail.** The LEDs share one colour and are simply on or off, so the label carries the meaning. BATT on = charge is fine, WIFI on = connected, FAULT on = something is wrong.
 
+## Project plan
+
+Set during simulation v0. These cover the whole project, not one part's version.
+
+37. **The goal is an indoor delivery robot.** Someone requests a delivery in a browser; Buddy drives to the pickup, waits to be loaded, delivers, and returns to its dock. Every run is logged and measured. It needs no new sensors, and it gives the navigation software a real job.
+38. **Build as much as possible in simulation, then finish with the real robot.** This extends decision 3 to the whole software stack. Starting motor tests on a bench early was considered and rejected. Instead, the wheel PID is tested against a motor model, and the C++ hardware interface against a fake ESP32 node. Risk: real-world problems appear late, so the interfaces must match the real robot's from the start, and simulated results are always labelled as simulated.
+
 ## Simulation v0
 
-37. **The simulation is its own package, `buddy_gazebo`.** The same robot model can then serve RViz, Gazebo and the real robot.
-38. **The simulated floor is given high friction (1.0).** Buddy's own values are meant to decide the grip. To be confirmed once it drives.
-
+39. **The simulation is its own package, `buddy_gazebo`.** The same robot model can then serve RViz, Gazebo and the real robot.
+40. **The simulated floor is given high friction (1.0).** Buddy's own values are meant to decide the grip. To be confirmed once it drives.
 41. **Commands use `TwistStamped`.** The Jazzy drive controller accepts nothing else. The watchdog still uses `Twist` and must be changed.
 42. **`buddy_bringup` holds the launch files and settings shared by the simulated and real robot.**
 43. **The wheels are driven through `ros2_control` and `diff_drive_controller`, not Gazebo's own drive plugin.** The same controller can then run the real robot, with only the hardware plugin changed.
@@ -80,10 +86,3 @@ Measured while driving forward and back at 0.5 m/s, with no cargo and the earlie
 At 0.2 m/s², an empty Buddy no longer rocks. With 2 kg centred on the deck it still does, because the cargo sits high up.
 
 **Open:** how to stop the rocking with cargo. The gap is still 1 mm.
-
-## Project plan
-
-Set during simulation v0. These cover the whole project, not one part's version.
-
-39. **The goal is an indoor delivery robot.** Someone requests a delivery in a browser; Buddy drives to the pickup, waits to be loaded, delivers, and returns to its dock. Every run is logged and measured. It needs no new sensors, and it gives the navigation software a real job.
-40. **Build as much as possible in simulation, then finish with the real robot.** This extends decision 3 to the whole software stack. Starting motor tests on a bench early was considered and rejected. Instead, the wheel PID is tested against a motor model, and the C++ hardware interface against a fake ESP32 node. Risk: real-world problems appear late, so the interfaces must match the real robot's from the start, and simulated results are always labelled as simulated.
